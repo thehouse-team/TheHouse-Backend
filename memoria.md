@@ -880,7 +880,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 ## M-BE-096 — NV-27: controles de seguridad de nivel fintech
 
 - **ID:** M-BE-096
-- **Decisión (propuesta):** implementar los controles de nivel fintech que caben en el presupuesto, según la spec NV-27 1.0.0-borrador:
+- **Decisión:** implementar los controles de nivel fintech que caben en el presupuesto, según la spec NV-27 1.0.0-borrador:
   - D1: MFA con TOTP (RFC 6238), sin SMS.
   - D2: MFA obligatorio para `reviewer` y `admin`; opcional para los demás usuarios.
   - D3: el login con MFA responde 202 con `mfaToken`; el 200 de siempre no cambia.
@@ -889,7 +889,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
   - D6: monitoreo diario en GitHub Actions con rol `Log Analytics Reader`.
   - D7: bitácora encadenada con SHA-256.
   Quedan fuera, por costo o porque requieren auditoría externa: WAF, HSM dedicado, red privada para la base de datos y certificaciones PCI DSS o SOC 2.
-- **Estado:** PROPUESTO — pendiente de la revisión de Victor y de «Apruebo NV-27 1.0.0 y EJECUTA».
+- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»: D1–D7 y T01–T09).
 - **Fecha:** 2026-11-30.
-- **Aprobador:** Pendiente.
-- **Impacto:** al aprobarse: colección `user_mfa`, campos nuevos en `audit_events`, Key Vault en Terraform, workflow `security-monitor.yml` y `docs/seguridad/`. Sin paquetes nuevos.
+- **Aprobador:** Victor Manuel Jose Jose.
+- **Impacto:** colección `user_mfa`, campos nuevos en `audit_events`, Key Vault en Terraform, workflow `security-monitor.yml` y `docs/seguridad/`. Sin paquetes nuevos.

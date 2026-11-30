@@ -6,9 +6,9 @@
 | Documento | `spec.md` |
 | Versión | 1.0.0-borrador |
 | Fecha | 2026-11-30 |
-| Estado documental | **📝 BORRADOR — pendiente de aprobación** |
-| Aprobación humana | Pendiente |
-| Estado de ejecución | **⏸️ NO INICIADA — requiere aprobación y «EJECUTA»** |
+| Estado documental | **✅ APROBADA** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | Revisión de seguridad DevSecOps del 2026-11-30: «¿la seguridad está al nivel de aplicaciones bancarias o fintech?» → No (MFA, gestión de llaves, rotación, auditoría y monitoreo) |
 | No funcionales | RNF-02 (privacidad), RNF-09 (seguridad), RNF-19 (datos sensibles) |
@@ -189,13 +189,13 @@ Se registran en `memoria.md` (M-BE-096) al aprobarse.
 
 | # | Tema | Propuesta | Estado |
 | --- | --- | --- | --- |
-| D1 | Método de MFA | TOTP (RFC 6238); sin SMS ni correo | PROPUESTO |
-| D2 | Alcance | Obligatorio para `reviewer` y `admin`; opcional para estudiantes y arrendadores | PROPUESTO |
-| D3 | Respuesta del login con MFA | 202 con `{ mfaRequired, mfaToken, expiresIn }`; el 200 de siempre no cambia | PROPUESTO |
-| D4 | Key Vault | Azure Key Vault **Standard**: excepción a COST-001 por un costo estimado menor a $0.01 USD/mes (se cobra por operación y la app lee los secretos al arrancar cada revisión) | PROPUESTO |
-| D5 | Rotación | Rotar las credenciales expuestas (reemplaza el riesgo aceptado de M-BE-088) y cada 90 días después | PROPUESTO |
-| D6 | Monitoreo | GitHub Actions diario con OIDC; rol `Log Analytics Reader` para la identidad del CD | PROPUESTO |
-| D7 | Bitácora | Cadena SHA-256 con `sequence` y lock distribuido; eventos anteriores sellados por `audit.chain.started` | PROPUESTO |
+| D1 | Método de MFA | TOTP (RFC 6238); sin SMS ni correo | APROBADO (M-BE-096) |
+| D2 | Alcance | Obligatorio para `reviewer` y `admin`; opcional para estudiantes y arrendadores | APROBADO (M-BE-096) |
+| D3 | Respuesta del login con MFA | 202 con `{ mfaRequired, mfaToken, expiresIn }`; el 200 de siempre no cambia | APROBADO (M-BE-096) |
+| D4 | Key Vault | Azure Key Vault **Standard**: excepción a COST-001 por un costo estimado menor a $0.01 USD/mes (se cobra por operación y la app lee los secretos al arrancar cada revisión) | APROBADO (M-BE-096) |
+| D5 | Rotación | Rotar las credenciales expuestas (reemplaza el riesgo aceptado de M-BE-088) y cada 90 días después | APROBADO (M-BE-096) |
+| D6 | Monitoreo | GitHub Actions diario con OIDC; rol `Log Analytics Reader` para la identidad del CD | APROBADO (M-BE-096) |
+| D7 | Bitácora | Cadena SHA-256 con `sequence` y lock distribuido; eventos anteriores sellados por `audit.chain.started` | APROBADO (M-BE-096) |
 
 ## 14. Costo — COST-001
 
@@ -234,8 +234,8 @@ Un plan gratuito, un crédito o una alerta de presupuesto no prueban por sí sol
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Tasks completadas | 0 |
-| Estado documental | **📝 BORRADOR — pendiente de aprobación** |
-| Estado de ejecución | **⏸️ NO INICIADA — requiere aprobación y «EJECUTA»** |
+| Estado documental | **✅ APROBADA** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
 
 ## 18. Aprobación pendiente
 

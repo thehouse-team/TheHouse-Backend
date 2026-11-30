@@ -6,9 +6,9 @@
 | Documento | `task.md` |
 | Versión | 1.0.0-borrador |
 | Fecha | 2026-11-30 |
-| Estado documental | **📝 BORRADOR — pendiente de aprobación** |
-| Aprobación humana | Pendiente |
-| Estado de ejecución | **⏸️ NO INICIADA — requiere aprobación y «EJECUTA»** |
+| Estado documental | **✅ APROBADA** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.0.0-borrador |
 | Plan | `plan.md` 1.0.0-borrador |
@@ -80,7 +80,7 @@
 | Tasks completadas | 0 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
-| Estado documental | **📝 BORRADOR — pendiente de aprobación** |
-| Estado de ejecución | **⏸️ NO INICIADA — requiere aprobación y «EJECUTA»** |
+| Estado documental | **✅ APROBADA** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

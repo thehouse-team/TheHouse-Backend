@@ -6,9 +6,9 @@
 | Documento | `plan.md` |
 | Versión | 1.0.0-borrador |
 | Fecha | 2026-11-30 |
-| Estado documental | **📝 BORRADOR — pendiente de aprobación** |
-| Aprobación humana | Pendiente |
-| Estado de ejecución | **⏸️ NO INICIADA — requiere aprobación y «EJECUTA»** |
+| Estado documental | **✅ APROBADA** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.0.0-borrador |
 | Tasks | `task.md` 1.0.0-borrador |
@@ -126,4 +126,4 @@ Key Vault Standard estimado en menos de $0.01 USD/mes (D4, excepción a COST-001
 | R06 | F3 | T07 |
 | R07 | F4 | T08, T09 |
 
-Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **⏸️ NO INICIADA — requiere aprobación y «EJECUTA»**.
+Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)**.
