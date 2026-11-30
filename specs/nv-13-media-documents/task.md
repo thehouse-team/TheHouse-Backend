@@ -4,16 +4,16 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `task.md` |
-| Versión | 1.1.0-borrador |
-| Fecha | 2026-11-17 |
+| Versión | 1.1.1 |
+| Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
-| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production) |
-| Estado de ejecución | **✅ COMPLETA — 1.1.0 T01–T10 (2026-11-17): PASS WITH WARNINGS, ver `evidence.md`** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada (2026-11-30), T12 espera el despliegue y la prueba en Azure; 11 de 12 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
-| Spec | `spec.md` 1.1.0-borrador |
-| Plan | `plan.md` 1.1.0-borrador |
-| Tasks totales | 10 |
-| Tasks completadas | 10 |
+| Spec | `spec.md` 1.1.1 |
+| Plan | `plan.md` 1.1.1 |
+| Tasks totales | 12 |
+| Tasks completadas | 11 |
 
 ## Reglas de esta lista
 
@@ -45,6 +45,11 @@
 - [x] **T09 · Pruebas de seguridad** — Requisito: NV-13-R08 · Fase: F4 · Aceptación: BOLA entre dos usuarios, asignación masiva, validación de límites, rate limit, fallo cerrado de Redis y ausencia de datos sensibles en respuestas y logs. · Evidencia: TRX de `TheHouse.SecurityTests`. · Depende de: T01, T02, T03, T04, T05, T06, T07.
 - [x] **T10 · Evidencia y revisión final** — Requisito: NV-13-R08 · Fase: F4 · Aceptación: `evidence.md` con commit, comandos, resultados, hallazgos, costo y revisión de coherencia y seguridad; resultado PASS, PASS WITH WARNINGS o BLOCKED. · Evidencia: `evidence.md`. · Depende de: T08, T09.
 
+## F5 — Corrección 1.1.1
+
+- [x] **T11 · Cargas sin el límite global de 64 KiB** — Requisito: NV-13-R06 · Fase: F5 · Aceptación: Las 3 cargas multipart quedan fuera del límite global de 64 KiB y aplican el suyo (5 MB foto, 10 MB documento) después de la sesión; el resto de la API conserva 64 KiB; pruebas con archivos de tamaño real que fallan sin la corrección. · Evidencia: pruebas y `evidence.md`. · Depende de: T06.
+- [ ] **T12 · Despliegue y prueba real** — Requisito: NV-13-R07 · Fase: F5 · Aceptación: Desplegado por el CD; prueba HTTP real en Azure con una foto y un documento de más de 64 KiB; aviso a Mobile. · Evidencia: `evidence.md`. · Depende de: T11.
+
 ## Matriz task → requisito
 
 | Task | Requisito(s) | Fase | Estado |
@@ -59,6 +64,8 @@
 | T08 | R08 | F4 | COMPLETA |
 | T09 | R08 | F4 | COMPLETA |
 | T10 | R08 | F4 | COMPLETA |
+| T11 | R06 | F5 | COMPLETA |
+| T12 | R07 | F5 | ABIERTA |
 
 ## Cobertura requisito → task
 
@@ -69,8 +76,8 @@
 | R03 | T03 |
 | R04 | T04 |
 | R05 | T05 |
-| R06 | T06 |
-| R07 | T07 |
+| R06 | T06, T11 |
+| R07 | T07, T12 |
 | R08 | T08, T09, T10 |
 
 ## Resumen
@@ -78,12 +85,12 @@
 | Métrica | Valor |
 | --- | --- |
 | Requisitos | 8 |
-| Tasks | 10 |
-| Tasks abiertas | 0 |
-| Tasks completadas | 10 |
+| Tasks | 12 |
+| Tasks abiertas | 1 |
+| Tasks completadas | 11 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **✅ COMPLETA — 1.1.0 T01–T10 (2026-11-17): PASS WITH WARNINGS, ver `evidence.md`** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada (2026-11-30), T12 espera el despliegue y la prueba en Azure; 11 de 12 tasks** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

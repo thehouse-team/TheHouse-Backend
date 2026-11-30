@@ -156,6 +156,67 @@ public sealed class MediaHttpTests
         Assert.Equal(HttpStatusCode.Forbidden, (await carol.PutAsync($"{Landlord}/buildings/{buildingId}/photo", File(Png(100, 100), "a.png"))).StatusCode);
     }
 
+    // NV-13 1.1.1: el límite global de 64 KiB rechazaba con 413 cualquier
+    // foto o documento real (Mobile: JPEG de 243,964 bytes). Ahora cada carga
+    // usa el límite del contrato y el resto de la API sigue en 64 KiB.
+    [Fact]
+    public async Task Real_size_files_upload_and_the_other_limits_still_apply()
+    {
+        using var factory = new UserResourceFactory();
+        var (alice, buildingId, roomId) = await DraftBuildingOfAliceAsync(factory);
+        using var _ = alice;
+
+        var jpeg = Jpeg(900, 700);
+        Assert.InRange(jpeg.Length, 200 * 1024, 5 * 1024 * 1024);
+        using (var photo = await alice.PutAsync($"{Landlord}/buildings/{buildingId}/photo", File(jpeg, "fachada.jpg")))
+        {
+            Assert.Equal(HttpStatusCode.OK, photo.StatusCode);
+        }
+
+        using (var added = await alice.PostAsync($"{Landlord}/rooms/{roomId}/photos", File(jpeg, "cuarto.jpg")))
+        {
+            Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+        }
+
+        var ine = Pdf(300 * 1024);
+        var proof = Pdf(9 * 1024 * 1024);
+        Assert.Equal(HttpStatusCode.OK, (await alice.PutAsync($"{Landlord}/buildings/{buildingId}/documents/ine", File(ine, "ine.pdf"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await alice.PutAsync($"{Landlord}/buildings/{buildingId}/documents/property_proof", File(proof, "predial.pdf"))).StatusCode);
+        Assert.Equal(2, factory.Media.Documents.Count);
+
+        // Los límites del contrato siguen: 5 MB por foto y 10 MB por documento.
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await alice.PutAsync($"{Landlord}/buildings/{buildingId}/documents/ine", File(Pdf((10 * 1024 * 1024) + 1), "grande.pdf"))).StatusCode);
+
+        // Sin sesión no se procesa la carga, aunque sea grande.
+        using (var anonymous = factory.CreateHttpsClient())
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PutAsync($"{Landlord}/buildings/{buildingId}/photo", File(jpeg, "x.jpg"))).StatusCode);
+        }
+
+        // El resto de la API conserva el límite global de 64 KiB.
+        var version = factory.Buildings.Buildings[buildingId].Version;
+        using var big = await alice.PatchAsJsonAsync($"{Landlord}/buildings/{buildingId}", new { rules = new string('a', 70 * 1024), version });
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, big.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("PUT", "/api/v1/landlord/buildings/6a0000000000000000000001/photo", true)]
+    [InlineData("POST", "/api/v1/landlord/rooms/6a0000000000000000000001/photos", true)]
+    [InlineData("PUT", "/api/v1/landlord/buildings/6a0000000000000000000001/documents/ine", true)]
+    [InlineData("PUT", "/API/V1/LANDLORD/BUILDINGS/6a0000000000000000000001/PHOTO/", true)]
+    [InlineData("POST", "/api/v1/landlord/buildings/6a0000000000000000000001/photo", false)]
+    [InlineData("PUT", "/api/v1/landlord/rooms/6a0000000000000000000001/photos", false)]
+    [InlineData("PATCH", "/api/v1/landlord/buildings/6a0000000000000000000001", false)]
+    [InlineData("PUT", "/api/v1/landlord/buildings/6a0000000000000000000001/photo/extra", false)]
+    [InlineData("POST", "/api/v1/auth/register", false)]
+    public void Only_the_three_uploads_skip_the_global_body_limit(string method, string path, bool expected)
+    {
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        context.Request.Method = method;
+        context.Request.Path = path;
+        Assert.Equal(expected, TheHouse.Http.MediaEndpoint.IsUpload(context.Request));
+    }
+
     [Fact]
     public async Task Deleting_a_room_removes_its_photos_and_the_store_fails_closed()
     {
@@ -186,6 +247,32 @@ public sealed class MediaHttpTests
         using var image = SKImage.FromBitmap(bitmap);
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
         return data.ToArray();
+    }
+
+    // JPEG con ruido (no comprime): pesa cientos de KB como una foto real.
+    private static byte[] Jpeg(int width, int height)
+    {
+        var random = new Random(13);
+        using var bitmap = new SKBitmap(width, height);
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                bitmap.SetPixel(x, y, new SKColor((byte)random.Next(256), (byte)random.Next(256), (byte)random.Next(256)));
+            }
+        }
+
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 95);
+        return data.ToArray();
+    }
+
+    // PDF de prueba del tamaño pedido (se valida la firma de bytes).
+    private static byte[] Pdf(int bytes)
+    {
+        var content = new byte[bytes];
+        "%PDF-1.4"u8.CopyTo(content);
+        return content;
     }
 
     private static MultipartFormDataContent File(byte[] content, string name)

@@ -4,14 +4,14 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `plan.md` |
-| Versión | 1.1.0-borrador |
-| Fecha | 2026-11-17 |
+| Versión | 1.1.1 |
+| Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
-| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production) |
-| Estado de ejecución | **✅ COMPLETA — 1.1.0 T01–T10 (2026-11-17): PASS WITH WARNINGS, ver `evidence.md`** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada (2026-11-30), T12 espera el despliegue y la prueba en Azure; 11 de 12 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
-| Spec | `spec.md` 1.1.0-borrador |
-| Tasks | `task.md` 1.1.0-borrador |
+| Spec | `spec.md` 1.1.1 |
+| Tasks | `task.md` 1.1.1 |
 
 Plan preparado para revisión. No crea código, colecciones ni índices hasta la autorización «EJECUTA».
 
@@ -35,6 +35,7 @@ Principios:
 | F2 | Persistencia e integración | R03, R04, R05 | T03, T04, T05 | Documentos cifrados; Revisión y retención de documentos; Integración con NV-12, NV-14 y NV-21 |
 | F3 | Seguridad, autorización y límites | R06 | T06 | Validación, límites y privacidad |
 | F4 | Pruebas y evidencia | R07, R08 | T07, T08, T09, T10 | Contrato para Mobile y despliegue; Pruebas, seguridad y evidencia |
+| F5 | Corrección 1.1.1 | R06, R07 | T11, T12 | Cargas reales sin el límite global de 64 KiB; despliegue y prueba en Azure |
 
 ## 3. Detalle de fases
 
@@ -67,6 +68,15 @@ Principios:
 - **T10 · Evidencia y revisión final** (R08): `evidence.md` con commit, comandos, resultados, hallazgos, costo y revisión de coherencia y seguridad; resultado PASS, PASS WITH WARNINGS o BLOCKED.
 
 **Criterio de salida:** tasks de F4 con aceptación cumplida, pruebas verdes en CI y sin hallazgos de seguridad abiertos de severidad media o mayor.
+
+### F5 — Corrección 1.1.1
+
+**Requisitos:** NV-13-R06, NV-13-R07. **Tasks:** T11, T12.
+
+- **T11 · Cargas sin el límite global de 64 KiB** (R06): `MediaEndpoint.IsUpload` reconoce solo las 3 cargas multipart por método y ruta; `RequestBodyLimitMiddleware` las deja pasar y cada una aplica su límite (5 MB o 10 MB) después de la sesión; el resto de la API sigue en 64 KiB. Pruebas con archivos reales (JPEG de cientos de KB, PDF de 300 KB y 9 MB), límites del contrato, sin sesión 401 y límite global en otra ruta.
+- **T12 · Despliegue y prueba real** (R07): desplegado por el CD; prueba en Azure con un archivo de más de 64 KiB; aviso a Mobile.
+
+**Criterios de salida:** Mobile sube su foto (243,964 bytes) y sus documentos sin 413.
 
 ## 4. Dependencias entre tasks
 
@@ -142,10 +152,10 @@ F4 Pruebas y evidencia
 | R03 | F2 | T03 |
 | R04 | F2 | T04 |
 | R05 | F2 | T05 |
-| R06 | F3 | T06 |
-| R07 | F4 | T07 |
+| R06 | F3, F5 | T06, T11 |
+| R07 | F4, F5 | T07, T12 |
 | R08 | F4 | T08, T09, T10 |
 
 ## 10. No ejecución
 
-Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **✅ COMPLETA — 1.1.0 T01–T10 (2026-11-17): PASS WITH WARNINGS, ver `evidence.md`**.
+Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada (2026-11-30), T12 espera el despliegue y la prueba en Azure; 11 de 12 tasks**.

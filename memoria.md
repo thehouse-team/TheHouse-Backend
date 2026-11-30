@@ -867,3 +867,12 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 - **Fecha:** 2026-11-27.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** los 10 edificios de prueba se ven en la búsqueda pública hasta la limpieza. Costo $0, dentro del cupo F0 de Content Safety y con ~5 MB en Atlas. Credenciales solo en un archivo local, compartidas a Mobile por canal privado. **Pendiente:** limpieza con la fase `cleanup` (renta, convenio y las 8 cuentas) cuando Mobile termine.
+
+## M-BE-095 — NV-13 1.1.1: las cargas de fotos y documentos no usan el límite global de 64 KiB
+
+- **ID:** M-BE-095
+- **Decisión:** `RequestBodyLimitMiddleware` (64 KiB, antes del ruteo) deja pasar solo las 3 cargas multipart de NV-13, que aplican su propio límite (5 MB por foto, 10 MB por documento) en `MediaEndpoint` después de la sesión y del rate limit. El resto de la API y el límite de Kestrel siguen en 64 KiB. Corrige el 413 que recibía Mobile con una foto de 243,964 bytes y con los documentos.
+- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»). T11 implementada; T12 (despliegue y prueba real) pendiente.
+- **Fecha:** 2026-11-30.
+- **Aprobador:** Victor Manuel Jose Jose.
+- **Impacto:** `MediaEndpoint.cs` y `RequestBodyLimitMiddleware.cs`; 10 casos de prueba nuevos. Sin cambios de contrato, endpoints, paquetes ni costo.
