@@ -876,3 +876,20 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 - **Fecha:** 2026-11-30.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** `MediaEndpoint.cs` y `RequestBodyLimitMiddleware.cs`; 10 casos de prueba nuevos. Sin cambios de contrato, endpoints, paquetes ni costo.
+
+## M-BE-096 — NV-27: controles de seguridad de nivel fintech
+
+- **ID:** M-BE-096
+- **Decisión:** implementar los controles de nivel fintech que caben en el presupuesto, según la spec NV-27 1.0.0-borrador:
+  - D1: MFA con TOTP (RFC 6238), sin SMS.
+  - D2: MFA obligatorio para `reviewer` y `admin`; opcional para los demás usuarios.
+  - D3: el login con MFA responde 202 con `mfaToken`; el 200 de siempre no cambia.
+  - D4: Azure Key Vault Standard como excepción a COST-001 (costo estimado menor a $0.01 USD/mes).
+  - D5: rotar las credenciales expuestas (reemplaza el riesgo aceptado de M-BE-088) y cada 90 días después.
+  - D6: monitoreo diario en GitHub Actions con rol `Log Analytics Reader`.
+  - D7: bitácora encadenada con SHA-256.
+  Quedan fuera, por costo o porque requieren auditoría externa: WAF, HSM dedicado, red privada para la base de datos y certificaciones PCI DSS o SOC 2.
+- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»: D1–D7 y T01–T09).
+- **Fecha:** 2026-11-30.
+- **Aprobador:** Victor Manuel Jose Jose.
+- **Impacto:** colección `user_mfa`, campos nuevos en `audit_events`, Key Vault en Terraform, workflow `security-monitor.yml` y `docs/seguridad/`. Sin paquetes nuevos.
