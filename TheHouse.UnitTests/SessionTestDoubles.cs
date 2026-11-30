@@ -104,6 +104,7 @@ internal sealed class InMemoryRefreshTokenStore : IRefreshTokenStore
             RotatedAt = rotatedAt ?? token.RotatedAt,
             RevokedAt = revokedAt ?? token.RevokedAt,
             RevokedReason = reason ?? token.RevokedReason,
+            Mfa = token.Mfa,
         };
 }
 

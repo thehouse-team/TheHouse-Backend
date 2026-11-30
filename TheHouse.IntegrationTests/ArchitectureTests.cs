@@ -19,8 +19,8 @@ public sealed class ArchitectureTests
 
     private static readonly Module[] Modules =
     [
-        new("Identity", ["MongoUserRepository", "MongoRefreshTokenStore"], ["users", "refresh_tokens", "deleted_accounts"],
-            ["RegistrationService", "LoginService", "LogoutService", "SessionService", "AccountService", "AccountDeletionService"]),
+        new("Identity", ["MongoUserRepository", "MongoRefreshTokenStore", "MongoUserMfaRepository"], ["users", "refresh_tokens", "deleted_accounts", "user_mfa"],
+            ["RegistrationService", "LoginService", "LogoutService", "SessionService", "AccountService", "AccountDeletionService", "MfaService", "MfaDeletionParticipant"]),
         new("Profile", ["MongoProfileRepository", "MongoPreferencesRepository"], ["user_profiles", "user_preferences"],
             ["ProfileService", "PreferencesService", "ProfileDeletionParticipant"]),
         new("Catalog", ["MongoUniversityRepository", "MongoPropertyRepository"], ["universities", "properties"],

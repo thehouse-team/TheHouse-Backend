@@ -52,8 +52,12 @@ public sealed class StaffService(
     IStaffRoleRepository roles,
     IAuditRepository audit,
     IUserRepository users,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    TheHouse.Application.Abstractions.Identity.ISessionAssurance? assurance = null,
+    MfaOptions? mfaOptions = null)
 {
+    // NV-27 R02: además del rol, toda acción de staff exige una sesión
+    // abierta con segundo factor (`amr=mfa`).
     public async Task RequireAsync(string userId, string role, CancellationToken cancellationToken)
     {
         var granted = await roles.GetAsync(userId, cancellationToken);
@@ -61,6 +65,20 @@ public sealed class StaffService(
         {
             throw new ForbiddenException("role_required");
         }
+
+        if (mfaOptions is { RequireForStaff: true } && assurance?.IsMultiFactor != true)
+        {
+            throw new ForbiddenException(MfaRules.Required);
+        }
+    }
+
+    // NV-27 R05: verificación de la cadena de la bitácora (admin con MFA).
+    public async Task<TheHouse.Application.Contracts.Auth.AuditVerifyResponse> VerifyAuditAsync(string userId, CancellationToken cancellationToken)
+    {
+        await RequireAsync(userId, StaffRoles.Admin, cancellationToken);
+        var result = await AuditLog.VerifyAsync(audit, cancellationToken);
+        await AuditAsync(userId, "audit.verified", "audit_events", "chain", result.Verified ? "ok" : $"broken_at={result.BrokenAtSequence}", cancellationToken);
+        return result;
     }
 
     public async Task<bool> IsAdminAsync(string userId, CancellationToken cancellationToken) =>
@@ -88,7 +106,7 @@ public sealed class StaffService(
     }
 
     public Task AuditAsync(string actorId, string action, string targetType, string targetId, string? reason, CancellationToken cancellationToken) =>
-        audit.AppendAsync(new AuditEvent(string.Empty, actorId, action, targetType, targetId, reason, timeProvider.GetUtcNow()), cancellationToken);
+        AuditLog.AppendAsync(audit, timeProvider, actorId, action, targetType, targetId, reason, cancellationToken);
 
     public async Task<AuditListResponse> AuditLogAsync(string userId, int page, int pageSize, CancellationToken cancellationToken)
     {

@@ -33,6 +33,11 @@ public sealed class RefreshTokenDocument
     [BsonElement("revokedAt")]
     public DateTime? RevokedAt { get; set; }
 
+    // NV-27: la sesión se abrió con segundo factor.
+    [BsonElement("mfa")]
+    [BsonIgnoreIfDefault]
+    public bool Mfa { get; set; }
+
     [BsonElement("revokedReason")]
     public string? RevokedReason { get; set; }
 }

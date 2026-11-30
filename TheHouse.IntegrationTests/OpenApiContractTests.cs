@@ -88,6 +88,8 @@ public sealed class OpenApiContractTests
                 path.Name == AccountEndpoint.AcceptLegalPath ||
                 path.Name == AccountEndpoint.LegalPath ||
                 path.Name.StartsWith(PushDevicesEndpoint.BasePath, StringComparison.Ordinal) ||
+                path.Name.StartsWith(MfaEndpoint.BasePath, StringComparison.Ordinal) ||
+                path.Name == MfaEndpoint.VerifyPath ||
                 path.Name.StartsWith(SmartMatchEndpoint.BasePath + "/", StringComparison.Ordinal),
                 $"Unexpected OpenAPI path: {path.Name}");
         }

@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddFoundationConfiguration();
 builder.AddRegistration();
 builder.AddLogin();
+builder.AddMfa();
 builder.AddLogout();
 builder.AddSessions();
 builder.AddProperties();
@@ -63,6 +64,33 @@ if (roleCommand is not null)
     }
 
     Environment.ExitCode = await roleCommand.RunAsync(app.Services, app.Logger);
+    return;
+}
+
+// NV-27 R05: verificación de la cadena de la bitácora desde la línea de
+// comandos (`az containerapp exec`). Solo lee; sale con 1 si está rota.
+if (args.Contains("--verify-audit", StringComparer.Ordinal))
+{
+    try
+    {
+        var verified = await TheHouse.Application.Common.AuditLog.VerifyAsync(
+            app.Services.GetRequiredService<TheHouse.Application.Abstractions.Persistence.IAuditRepository>(), CancellationToken.None);
+        Console.WriteLine(verified.Verified
+            ? $"Audit chain verified: {verified.Events} events (sequence {verified.FirstSequence}-{verified.LastSequence})."
+            : $"Audit chain BROKEN at sequence {verified.BrokenAtSequence} ({verified.Events} events read).");
+        if (!verified.Verified)
+        {
+            app.Logger.LogError("NV-27: la cadena de la bitácora está rota en la secuencia {Sequence}.", verified.BrokenAtSequence);
+        }
+
+        Environment.ExitCode = verified.Verified ? 0 : 1;
+    }
+    catch (TheHouse.Application.Common.DependencyUnavailableException)
+    {
+        Console.Error.WriteLine("Audit chain could not be read (database unavailable).");
+        Environment.ExitCode = 3;
+    }
+
     return;
 }
 
@@ -276,6 +304,7 @@ app.MapControllers();
 app.MapFoundationHealth();
 app.MapRegistration();
 app.MapLogin();
+app.MapMfa();
 app.MapLogout();
 app.MapRefresh();
 app.MapUsersMe();

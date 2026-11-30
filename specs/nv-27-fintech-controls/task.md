@@ -8,12 +8,12 @@
 | Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 5 de 9 tasks (código y pruebas, 2026-11-30); T04, T05, T07 y T09 esperan el merge, «OK PARA APPLY», la carga de secretos y el despliegue** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.0.0-borrador |
 | Plan | `plan.md` 1.0.0-borrador |
 | Tasks totales | 9 |
-| Tasks completadas | 0 |
+| Tasks completadas | 5 |
 
 ## Reglas de esta lista
 
@@ -25,9 +25,9 @@
 
 ## F1 — MFA
 
-- [ ] **T01 · Dominio y cifrado del MFA** — Requisito: NV-27-R01 · Fase: F1 · Aceptación: TOTP según RFC 6238 (vectores oficiales en pruebas), ventana ±1 y anti-repetición; secreto cifrado con AES-256-GCM y llave derivada por HKDF; 10 códigos de recuperación con PBKDF2 y un solo uso; colección `user_mfa` con índice único; borrado en NV-10 y entrada en el script de NV-26. · Evidencia: pruebas unitarias. · Depende de: D1, D7.
-- [ ] **T02 · Endpoints de inscripción y login en dos pasos** — Requisito: NV-27-R01 · Fase: F1 · Aceptación: `setup` (con contraseña, vence en 10 minutos), `confirm` (devuelve los códigos una vez), `GET` y `DELETE` de `/users/me/mfa`; login con MFA activo responde 202 con `mfaToken` de un solo uso en Redis (5 minutos); `/auth/mfa/verify` entrega los mismos tokens que el login; bloqueo tras 5 fallos; rate limits; `no-store`; sin secretos en logs. · Evidencia: pruebas de integración. · Depende de: T01, D3.
-- [ ] **T03 · MFA obligatorio para el staff** — Requisito: NV-27-R02 · Fase: F1 · Aceptación: claim `amr` en el JWT y en la sesión de refresh; las 17 rutas `/admin/*` responden 403 `mfa_required` sin `amr=mfa`; el staff no puede desactivar el MFA (403 `mfa_required_for_staff`); pruebas de arquitectura en verde. · Evidencia: pruebas de integración. · Depende de: T02, D2.
+- [x] **T01 · Dominio y cifrado del MFA** — Requisito: NV-27-R01 · Fase: F1 · Aceptación: TOTP según RFC 6238 (vectores oficiales en pruebas), ventana ±1 y anti-repetición; secreto cifrado con AES-256-GCM y llave derivada por HKDF; 10 códigos de recuperación con PBKDF2 y un solo uso; colección `user_mfa` con índice único; borrado en NV-10 y entrada en el script de NV-26. · Evidencia: pruebas unitarias. · Depende de: D1, D7.
+- [x] **T02 · Endpoints de inscripción y login en dos pasos** — Requisito: NV-27-R01 · Fase: F1 · Aceptación: `setup` (con contraseña, vence en 10 minutos), `confirm` (devuelve los códigos una vez), `GET` y `DELETE` de `/users/me/mfa`; login con MFA activo responde 202 con `mfaToken` de un solo uso en Redis (5 minutos); `/auth/mfa/verify` entrega los mismos tokens que el login; bloqueo tras 5 fallos; rate limits; `no-store`; sin secretos en logs. · Evidencia: pruebas de integración. · Depende de: T01, D3.
+- [x] **T03 · MFA obligatorio para el staff** — Requisito: NV-27-R02 · Fase: F1 · Aceptación: claim `amr` en el JWT y en la sesión de refresh; las 17 rutas `/admin/*` responden 403 `mfa_required` sin `amr=mfa`; el staff no puede desactivar el MFA (403 `mfa_required_for_staff`); pruebas de arquitectura en verde. · Evidencia: pruebas de integración. · Depende de: T02, D2.
 
 ## F2 — Llaves y credenciales
 
@@ -36,26 +36,26 @@
 
 ## F3 — Auditoría y monitoreo
 
-- [ ] **T06 · Bitácora encadenada** — Requisito: NV-27-R05 · Fase: F3 · Aceptación: `sequence` único, `prevHash` y `hash` SHA-256 canónico con lock distribuido; evento `audit.chain.started` que sella los eventos anteriores; `GET /admin/audit/verify` (admin con MFA) y comando `--verify-audit` detectan un evento alterado, borrado o insertado. · Evidencia: pruebas de integración y de seguridad. · Depende de: D7.
+- [x] **T06 · Bitácora encadenada** — Requisito: NV-27-R05 · Fase: F3 · Aceptación: `sequence` único, `prevHash` y `hash` SHA-256 canónico con lock distribuido; evento `audit.chain.started` que sella los eventos anteriores; `GET /admin/audit/verify` (admin con MFA) y comando `--verify-audit` detectan un evento alterado, borrado o insertado. · Evidencia: pruebas de integración y de seguridad. · Depende de: D7.
 - [ ] **T07 · Monitoreo de seguridad y runbook** — Requisito: NV-27-R06 · Fase: F3 · Aceptación: `security-monitor.yml` diario y manual con OIDC y rol `Log Analytics Reader`; señales: logins fallidos, picos de 401/403/429, 5xx, cambios de rol, fallos y bloqueos de MFA y resultado de la verificación de la bitácora; issue con conteos sin datos personales si pasa los umbrales; `docs/seguridad/respuesta-incidentes.md`. · Evidencia: corrida del workflow. · Depende de: T03, T06, D6.
 
 ## F4 — Pruebas y evidencia
 
-- [ ] **T08 · Pruebas** — Requisito: NV-27-R07 · Fase: F4 · Aceptación: pruebas unitarias, de integración y de seguridad de T01–T06, incluidas repetición de códigos, `mfaToken` de un uso, bloqueo, 403 del staff, alteración de la bitácora y ausencia de secretos en logs; CI en verde. · Evidencia: CI. · Depende de: T01–T06.
+- [x] **T08 · Pruebas** — Requisito: NV-27-R07 · Fase: F4 · Aceptación: pruebas unitarias, de integración y de seguridad de T01–T06, incluidas repetición de códigos, `mfaToken` de un uso, bloqueo, 403 del staff, alteración de la bitácora y ausencia de secretos en logs; CI en verde. · Evidencia: CI. · Depende de: T01–T06.
 - [ ] **T09 · Despliegue y evidencia** — Requisito: NV-27-R07 · Fase: F4 · Aceptación: desplegado por el CD con aprobación; prueba HTTP real en Azure con cuentas de prueba; `evidence.md` con commit, comandos, resultados, hallazgos, costo y la declaración «controles de nivel fintech implementados, sin certificación formal» con sus límites (§5 de la spec). · Evidencia: `evidence.md`. · Depende de: T07, T08.
 
 ## Matriz task → requisito
 
 | Task | Requisito(s) | Fase | Estado |
 | --- | --- | --- | --- |
-| T01 | R01 | F1 | ABIERTA |
-| T02 | R01 | F1 | ABIERTA |
-| T03 | R02 | F1 | ABIERTA |
+| T01 | R01 | F1 | COMPLETA |
+| T02 | R01 | F1 | COMPLETA |
+| T03 | R02 | F1 | COMPLETA |
 | T04 | R03 | F2 | ABIERTA |
 | T05 | R04 | F2 | ABIERTA |
-| T06 | R05 | F3 | ABIERTA |
+| T06 | R05 | F3 | COMPLETA |
 | T07 | R06 | F3 | ABIERTA |
-| T08 | R07 | F4 | ABIERTA |
+| T08 | R07 | F4 | COMPLETA |
 | T09 | R07 | F4 | ABIERTA |
 
 ## Cobertura requisito → task
@@ -76,11 +76,11 @@
 | --- | --- |
 | Requisitos | 7 |
 | Tasks | 9 |
-| Tasks abiertas | 9 |
-| Tasks completadas | 0 |
+| Tasks abiertas | 4 |
+| Tasks completadas | 5 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 5 de 9 tasks (código y pruebas, 2026-11-30); T04, T05, T07 y T09 esperan el merge, «OK PARA APPLY», la carga de secretos y el despliegue** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

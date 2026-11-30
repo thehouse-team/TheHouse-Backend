@@ -8,7 +8,8 @@ namespace TheHouse.Application.UseCases;
 public sealed class LoginService(
     IUserRepository userRepository,
     IPasswordHasher passwordHasher,
-    SessionService sessions)
+    SessionService sessions,
+    MfaService? mfa = null)
 {
     public async Task<LoginResponse> LoginAsync(
         LoginRequest request,
@@ -46,6 +47,14 @@ public sealed class LoginService(
         if (!verification.IsValid)
         {
             throw new InvalidCredentialsException();
+        }
+
+        // NV-27: con MFA activo, la contraseña correcta no entrega tokens:
+        // entrega un reto de un solo uso para el segundo paso (202).
+        if (mfa is not null && await mfa.IsEnabledAsync(user.Id, cancellationToken))
+        {
+            await sessions.EnsureNotSuspendedAsync(user.Id, cancellationToken);
+            throw new MfaRequiredException(await mfa.ChallengeAsync(user.Id, cancellationToken));
         }
 
         // NV-10: el login inicia una sesión con refresh token. Si no

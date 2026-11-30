@@ -36,7 +36,11 @@ public static class LoginConfiguration
             // El secreto de U2 solo se obtiene desde configuración
             // externa, principalmente JWT_SIGNING_KEY.
             SigningKey =
-                builder.Configuration["JWT_SIGNING_KEY"]
+                builder.Configuration["JWT_SIGNING_KEY"],
+
+            // NV-27 R04: llave anterior durante la rotación (opcional).
+            PreviousSigningKey =
+                builder.Configuration["JWT_PREVIOUS_SIGNING_KEY"]
         };
 
         if (jwt.Enabled)

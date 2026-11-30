@@ -98,8 +98,10 @@ public sealed class ModerationTests
         await staff.RevokeByEmailAsync("alice@example.com", "reviewer", "cli", CancellationToken.None);
         await Assert.ThrowsAsync<ConflictException>(() => staff.RevokeByEmailAsync("alice@example.com", "reviewer", "cli", CancellationToken.None));
 
-        Assert.Equal(new[] { "role.granted", "role.revoked" }, moderation.Audit.Select(item => item.Action));
-        Assert.All(moderation.Audit, item => Assert.Equal("cli", item.ActorId));
+        // NV-27: el primer evento sella el inicio de la cadena de hashes.
+        Assert.Equal(new[] { TheHouse.Application.Common.AuditChain.GenesisAction, "role.granted", "role.revoked" }, moderation.Audit.Select(item => item.Action));
+        Assert.All(moderation.Audit.Skip(1), item => Assert.Equal("cli", item.ActorId));
+        Assert.Null(TheHouse.Application.Common.AuditChain.FirstBroken(moderation.Audit));
     }
 
     private sealed class SingleUser(User user) : TheHouse.Application.Abstractions.Persistence.IUserRepository

@@ -19,9 +19,11 @@ namespace TheHouse.IntegrationTests;
 
 // NV-15/NV-17: fábrica con dos usuarios reales (login por HTTP) y
 // almacenes en memoria para MongoDB y Redis. Permite pruebas BOLA.
-public sealed class UserResourceFactory(UserRateLimitOptions? limits = null, bool requirePublicationFiles = false)
+public sealed class UserResourceFactory(UserRateLimitOptions? limits = null, bool requirePublicationFiles = false, bool requireStaffMfa = false)
     : FoundationFactory(SettingsFor(requirePublicationFiles))
 {
+    protected override bool RequireStaffMfa => requireStaffMfa;
+
     public const string Password = "Correct-Horse-Battery-9";
     public const string AliceId = "665f1c2a9b1e4a00000a11ce";
     public const string BobId = "665f1c2a9b1e4a0000000b0b";

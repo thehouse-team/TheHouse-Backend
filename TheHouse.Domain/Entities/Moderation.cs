@@ -49,6 +49,8 @@ public sealed record Report
 public sealed record UserSuspension(string UserId, string Reason, string SuspendedBy, DateTimeOffset CreatedAt);
 
 // Bitácora de solo inserción.
+// NV-27: los eventos nuevos llevan `Sequence`, `PrevHash` y `Hash`
+// (cadena SHA-256); los anteriores a la cadena quedan sin ellos.
 public sealed record AuditEvent(
     string Id,
     string ActorId,
@@ -56,7 +58,10 @@ public sealed record AuditEvent(
     string TargetType,
     string TargetId,
     string? Reason,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    long? Sequence = null,
+    string? PrevHash = null,
+    string? Hash = null);
 
 // NV-21 1.2.0: contenido rechazado por la revisión automática, SIN el
 // contenido: solo quién, dónde, qué categorías y la severidad máxima.

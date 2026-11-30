@@ -14,6 +14,13 @@ public static class RateLimitKeys
         "thehouse:u2:login:email:v1:" +
         Hash(ipAddress + "\n" + normalizedEmail);
 
+    // NV-27: inscripción del MFA por usuario y segundo paso del login por IP.
+    public static string MfaUser(string userId) =>
+        "thehouse:u2:mfa:user:v1:" + Hash(userId);
+
+    public static string MfaVerifyIp(string ipAddress) =>
+        "thehouse:u2:mfa:verify:ip:v1:" + Hash(ipAddress);
+
     public static string LogoutIp(string ipAddress) =>
         "thehouse:u2:logout:ip:v1:" + Hash(ipAddress);
 

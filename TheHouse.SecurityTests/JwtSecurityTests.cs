@@ -110,6 +110,39 @@ public sealed class JwtSecurityTests
             trusted.ValidateAccessToken(token.Token));
     }
 
+    // NV-27 R04: rotación con `kid`. La llave anterior solo valida tokens ya
+    // emitidos durante el traslape; una llave desconocida sigue rechazada.
+    [Fact]
+    public void Rotation_keeps_previous_tokens_valid_and_signs_with_the_new_kid()
+    {
+        const string oldKey = "abcdefghijklmnopqrstuvwxyzABCDEF";
+        // Llave nueva generada en la prueba (nunca un valor fijo en el repositorio).
+        var newKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+        var before = new JwtTokenService(Options(oldKey), TimeProvider.System);
+        var issued = before.CreateAccessToken(User(), SessionId);
+
+        var rotatedOptions = Options(newKey);
+        rotatedOptions.PreviousSigningKey = oldKey;
+        Assert.True(rotatedOptions.IsValid());
+        var after = new JwtTokenService(rotatedOptions, TimeProvider.System);
+        Assert.NotNull(after.ValidateAccessToken(issued.Token));
+
+        var fresh = after.CreateAccessToken(User(), SessionId, mfa: true);
+        var oldKid = new JwtSecurityTokenHandler().ReadJwtToken(issued.Token).Header.Kid;
+        var newKid = new JwtSecurityTokenHandler().ReadJwtToken(fresh.Token).Header.Kid;
+        Assert.False(string.IsNullOrEmpty(newKid));
+        Assert.NotEqual(oldKid, newKid);
+        Assert.DoesNotContain(newKey, newKid, StringComparison.Ordinal);
+        Assert.Equal(["pwd", "mfa"], new JwtSecurityTokenHandler().ReadJwtToken(fresh.Token).Claims.Where(claim => claim.Type == "amr").Select(claim => claim.Value));
+
+        var afterOverlap = new JwtTokenService(Options(newKey), TimeProvider.System);
+        Assert.ThrowsAny<SecurityTokenException>(() => afterOverlap.ValidateAccessToken(issued.Token));
+
+        var same = Options(newKey);
+        same.PreviousSigningKey = newKey;
+        Assert.False(same.IsValid());
+    }
+
     [Fact]
     public void Alg_none_is_rejected()
     {

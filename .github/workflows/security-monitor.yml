@@ -1,0 +1,62 @@
+# NV-27 R06 — Monitoreo diario de seguridad.
+#
+# Lee señales de seguridad de las últimas 24 h en Log Analytics (logins
+# fallidos, 429, 403, 5xx, cambios de rol, fallos y bloqueos de MFA, bitácora
+# rota) con una identidad de solo lectura (OIDC, `Log Analytics Reader`) y,
+# si alguna pasa su umbral, abre o actualiza un issue con los conteos. Nunca
+# lee ni publica correos, IP, tokens ni contenido de peticiones.
+#
+# Variables del repositorio (no son secretos): AZURE_MONITOR_CLIENT_ID,
+# AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID y LOG_ANALYTICS_WORKSPACE_ID.
+name: Monitoreo de seguridad
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 13 * * *"
+
+permissions: {}
+
+concurrency:
+  group: security-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Azure login (OIDC, solo lectura)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_MONITOR_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Revisar señales
+        id: signals
+        env:
+          WORKSPACE_ID: ${{ vars.LOG_ANALYTICS_WORKSPACE_ID }}
+        run: python3 .github/security/monitor.py "$WORKSPACE_ID"
+
+      - name: Abrir o actualizar el issue de seguridad
+        if: steps.signals.outputs.alert == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create security-monitor --color B60205 --description "NV-27: alertas del monitoreo de seguridad" 2>/dev/null || true
+          existing=$(gh issue list --label security-monitor --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file security-summary.md
+          else
+            gh issue create --title "Monitoreo de seguridad: señales sobre el umbral" --label security-monitor --body-file security-summary.md
+          fi

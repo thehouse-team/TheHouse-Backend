@@ -18,6 +18,10 @@ public sealed class JwtOptions
 
     public string? SigningKey { get; set; }
 
+    // NV-27 R04: llave anterior durante la rotación. Solo valida tokens ya
+    // emitidos; se quita después del traslape (2 horas).
+    public string? PreviousSigningKey { get; set; }
+
     // Compatibilidad NV-01.
     public int AccessTokenMinutes { get; set; } =
         DefaultAccessTokenMinutes;
@@ -51,6 +55,9 @@ public sealed class JwtOptions
         return
             !string.IsNullOrWhiteSpace(SigningKey) &&
             Encoding.UTF8.GetByteCount(SigningKey) >= 32 &&
+            (string.IsNullOrWhiteSpace(PreviousSigningKey) ||
+             (Encoding.UTF8.GetByteCount(PreviousSigningKey) >= 32 &&
+              !string.Equals(PreviousSigningKey, SigningKey, StringComparison.Ordinal))) &&
             string.Equals(
                 Issuer,
                 DefaultIssuer,

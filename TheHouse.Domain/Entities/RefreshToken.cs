@@ -24,6 +24,10 @@ public sealed class RefreshToken
 
     public string? RevokedReason { get; init; }
 
+    // NV-27: la sesión se abrió con contraseña y segundo factor; el
+    // refresh conserva el `amr` del access token.
+    public bool Mfa { get; init; }
+
     public bool IsActive(DateTimeOffset now) =>
         RotatedAt is null &&
         RevokedAt is null &&
