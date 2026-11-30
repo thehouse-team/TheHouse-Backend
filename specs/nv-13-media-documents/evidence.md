@@ -39,7 +39,7 @@ El 413 sale de la aplicación, no del ingress. `RequestBodyLimitMiddleware` corr
 | Comando | Resultado |
 | --- | --- |
 | `dotnet build TheHouse.slnx -c Release -warnaserror` | 0 advertencias, 0 errores |
-| `dotnet test TheHouse.slnx -c Release` | **corrida local en curso (se completa en este PR)** |
+| `dotnet test TheHouse.slnx -c Release` | **1,411/1,411**: unitarias 459, integración 770 (10 nuevas), seguridad 182 |
 | Prueba nueva **sin** la corrección | **Falla** con 413 en la foto JPEG (reproduce el reporte de Mobile) |
 | Prueba nueva **con** la corrección | Foto JPEG de >200 KB 200, foto de cuarto 201, PDF de 300 KB y 9 MB 200; documento de más de 10 MB 413; sin sesión 401; `PATCH` de edificio con 70 KB 413 (el límite global sigue) |
 
