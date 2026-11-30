@@ -4,13 +4,54 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `evidence.md` |
-| Versión | 1.1.0 |
-| Fecha | 2026-11-17 |
+| Versión | 1.1.1 (1.1.0 abajo) |
+| Fecha | 2026-11-30 |
 | Autorización | «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-17: NV-13 1.1.0, tasks T01–T10 (M-BE-073); cambio de librería aprobado el mismo día («Sí, usa SkiaSharp») |
 | Rama | `feat/nv-13-media-v2` → PR #53, merge `011c2ad` (reemplazó a #52) |
 | Resultado | **✅ PASS WITH WARNINGS** — T01–T10 completas: CI 934/934, desplegado en `ca-thehouse-u2--c011c2ad-48-1`, prueba HTTP real en Azure 23/23 |
 
 No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni `terraform.tfstate`. La llave maestra de producción no existe todavía y nunca se escribe en el repositorio; las pruebas usan una llave de prueba propia.
+
+## 1.1.1 — Corrección del límite de 64 KiB en las cargas (T11)
+
+Autorización: «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-30. Rama `fix/nv-13-limite-subidas`.
+
+### Diagnóstico (Application Insights, producción, 2026-11-30)
+
+| RequestId (Mobile) | Ruta | Resultado |
+| --- | --- | --- |
+| `a7f07944…` | `PUT /landlord/buildings/{id}/photo` (JPEG de 243,964 bytes) | 413 en 1 ms, registrado por `FoundationExceptionMiddleware` |
+| `c86e4b17…` | `PUT /landlord/buildings/{id}/documents/ine` | 413 |
+| `93a7afb1…` | `PUT /landlord/buildings/{id}/documents/property_proof` | 413 en 1 ms |
+
+El 413 sale de la aplicación, no del ingress. `RequestBodyLimitMiddleware` corre antes del ruteo con `MaxRequestBodyBytes = 65536` y rechaza por `Content-Length`; la petición nunca llega a `MediaEndpoint`. Respuesta: `problem+json` con `title: "Solicitud demasiado grande"`, sin `code`.
+
+### Cambios
+
+| Archivo | Cambio |
+| --- | --- |
+| `TheHouse/Http/MediaEndpoint.cs` | `IsUpload(HttpRequest)`: solo `PUT …/buildings/{id}/photo`, `POST …/rooms/{id}/photos` y `PUT …/buildings/{id}/documents/{kind}` (método y ruta exactos, sin distinguir mayúsculas, expresión regular con timeout) |
+| `TheHouse/Http/RequestBodyLimitMiddleware.cs` | Esas 3 cargas no pasan por el límite global; las demás rutas siguen en 64 KiB |
+| `TheHouse.IntegrationTests/MediaHttpTests.cs` | `Real_size_files_upload_and_the_other_limits_still_apply` y `Only_the_three_uploads_skip_the_global_body_limit` (9 casos) |
+
+### Pruebas (local, 2026-11-30)
+
+| Comando | Resultado |
+| --- | --- |
+| `dotnet build TheHouse.slnx -c Release -warnaserror` | 0 advertencias, 0 errores |
+| `dotnet test TheHouse.slnx -c Release` | **1,411/1,411**: unitarias 459, integración 770 (10 nuevas), seguridad 182 |
+| Prueba nueva **sin** la corrección | **Falla** con 413 en la foto JPEG (reproduce el reporte de Mobile) |
+| Prueba nueva **con** la corrección | Foto JPEG de >200 KB 200, foto de cuarto 201, PDF de 300 KB y 9 MB 200; documento de más de 10 MB 413; sin sesión 401; `PATCH` de edificio con 70 KB 413 (el límite global sigue) |
+
+### Seguridad
+
+- **Kestrel sigue en 64 KiB.** `MediaEndpoint` sube el límite por petición solo después de validar la sesión, el rate limit (30 cargas por hora) y el tipo `multipart/form-data`. Una carga sin sesión responde 401 sin procesar el archivo.
+- **Siguen los límites del contrato:** 5 MB por foto, 10 MB por documento, 40 megapíxeles, firma de bytes y cuota de 60 MB por arrendador.
+- **Coincidencia exacta:** la excepción es por método y ruta exactos; cualquier otra ruta, método o sufijo sigue con 64 KiB (9 casos de prueba).
+
+### Pendiente (T12)
+
+Despliegue por el CD, prueba HTTP real en Azure con una foto y un documento de más de 64 KiB, y aviso a Mobile.
 
 ## 1. Cambios por capa
 

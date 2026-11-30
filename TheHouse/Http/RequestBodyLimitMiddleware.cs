@@ -8,6 +8,14 @@ public sealed class RequestBodyLimitMiddleware(RequestDelegate next, IOptions<Fo
 {
     public async Task InvokeAsync(HttpContext context)
     {
+        // NV-13 1.1.1: las cargas de fotos y documentos aplican su propio
+        // límite en `MediaEndpoint` (5 MB y 10 MB); el resto sigue en 64 KiB.
+        if (MediaEndpoint.IsUpload(context.Request))
+        {
+            await next(context);
+            return;
+        }
+
         var limit = options.Value.MaxRequestBodyBytes;
         var feature = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
         if (feature is { IsReadOnly: false })

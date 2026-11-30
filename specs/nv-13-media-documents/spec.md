@@ -4,21 +4,23 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `spec.md` |
-| Versión | 1.1.0-borrador |
-| Fecha | 2026-11-17 |
+| Versión | 1.1.1 |
+| Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
-| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production) |
-| Estado de ejecución | **✅ COMPLETA — 1.1.0 T01–T10 (2026-11-17): PASS WITH WARNINGS, ver `evidence.md`** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada (2026-11-30), T12 espera el despliegue y la prueba en Azure; 11 de 12 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | RF-76, RF-77 (foto del edificio, fotos de cuartos e identificación); RNF-19 (documentos sensibles) (`Requerimientos_TheHouse_v2`) |
 | No funcionales | RNF-02, RNF-09, RNF-19 |
-| Plan | `plan.md` 1.1.0-borrador |
-| Tasks | `task.md` 1.1.0-borrador |
+| Plan | `plan.md` 1.1.1 |
+| Tasks | `task.md` 1.1.1 |
 | Módulo | Media |
 | Precondición | NV-12, NV-14 y NV-21 desplegadas |
 | Relación | Completa la publicación de NV-12; NV-14 muestra las fotos en la búsqueda y el detalle; NV-21 revisa fotos y documentos |
 
 Spec funcional en borrador para revisión humana. No autoriza código, paquetes, índices, colecciones, workflows ni cambios en Azure: la ejecución requiere aprobación documental y la autorización «EJECUTA» con versión, tasks y rutas.
+
+**Cambio 1.1.1 (2026-11-30) — corrección, aprobada por Victor («Apruebo y EJECUTA»):** Mobile reportó 413 al subir una foto JPEG de 243,964 bytes y los documentos de verificación. La causa está en el Backend: `RequestBodyLimitMiddleware` (NV-01) aplica un límite global de 64 KiB a todas las peticiones **antes del ruteo**, así que ninguna foto o documento real llegaba a `MediaEndpoint`, que es donde están los límites de este contrato (5 MB por foto, 10 MB por documento). Las pruebas no lo detectaban porque subían archivos chicos y la prueba de más de 5 MB recibía el mismo 413 del límite global. La corrección deja fuera del límite global solo las 3 cargas multipart (`PUT .../buildings/{id}/photo`, `POST .../rooms/{id}/photos` y `PUT .../buildings/{id}/documents/{kind}`), que ya validan su propio límite después de la sesión y del rate limit; Kestrel sigue en 64 KiB hasta que el endpoint lo sube y el resto de la API conserva los 64 KiB. Sin cambios de contrato, endpoints, colecciones, paquetes ni costo.
 
 **Cambio 1.1.0-borrador (2026-11-17):** se adapta a lo ya desplegado y resuelve las decisiones de 1.0.0. Los archivos se guardan en **MongoDB GridFS** dentro de Atlas M0 (persistencia ya aprobada, $0), con cuota por arrendador. Las fotos se re-codifican a WebP con **SixLabors.ImageSharp** (paquete nuevo, solo código administrado), lo que borra EXIF y GPS. Los documentos se cifran con AES-256-GCM y una llave maestra en un secreto de Container Apps (M-BE-038). Como Kestrel limita los cuerpos a 64 KB, las rutas de carga suben su propio límite. La publicación de NV-12 pide ahora la foto del edificio y los dos documentos (los edificios ya verificados no cambian). Las fotos se sirven por un endpoint propio: públicas con caché inmutable si el edificio está verificado, y privadas para el dueño y el revisor antes de eso; NV-14 y NV-21 agregan los campos de fotos sin quitar ninguno.
 
@@ -244,8 +246,8 @@ Formato `application/problem+json` con `type`, `title`, `status`, `detail`, `ins
 | NV-13-R03 | Documentos cifrados | El dueño sube o reemplaza `ine` y `property_proof` (PDF, JPEG o PNG ≤ 10 MB); se guardan cifrados con AES-256-GCM; el dueño solo ve metadatos. | F2 | T03 |
 | NV-13-R04 | Revisión y retención de documentos | Solo `reviewer` o `admin` leen el contenido descifrado, con bitácora; `retentionUntil` = decisión + 90 días; la limpieza periódica los borra. | F2 | T04 |
 | NV-13-R05 | Integración con NV-12, NV-14 y NV-21 | La publicación pide foto y documentos; NV-14 agrega `photos` y `thumbUrl`; NV-21 muestra fotos y metadatos de documentos; borrar cuarto o edificio borra sus archivos; respuestas anteriores sin cambios. | F2 | T05 |
-| NV-13-R06 | Validación, límites y privacidad | Firma de bytes, tamaños por ruta, megapíxeles, cuota, rate limits 429, Redis o MongoDB caídos 503, BOLA y nada de contenido en logs. | F3 | T06 |
-| NV-13-R07 | Contrato para Mobile y despliegue | Contrato §6.1 entregado a Mobile; secreto de la llave maestra creado con autorización; desplegado por el CD; prueba HTTP real en Azure (subir fotos, ver privada y pública, documentos, publicar, revisar y descargar como revisor). | F4 | T07 |
+| NV-13-R06 | Validación, límites y privacidad | Firma de bytes, tamaños por ruta, megapíxeles, cuota, rate limits 429, Redis o MongoDB caídos 503, BOLA y nada de contenido en logs. | F3, F5 | T06, T11 |
+| NV-13-R07 | Contrato para Mobile y despliegue | Contrato §6.1 entregado a Mobile; secreto de la llave maestra creado con autorización; desplegado por el CD; prueba HTTP real en Azure (subir fotos, ver privada y pública, documentos, publicar, revisar y descargar como revisor). | F4, F5 | T07, T12 |
 | NV-13-R08 | Pruebas, seguridad y evidencia | Pruebas unitarias del dominio, de integración de cada endpoint (casos felices, validación, 401, 404 ajeno, 429 y 503) y de seguridad (BOLA, asignación masiva, fuga de datos); `evidence.md` con comandos, resultados, hallazgos y revisión de coherencia con `constitution.md`, `AGENTS.md` y `memoria.md`. | F4 | T08, T09, T10 |
 
 ## 13. Decisiones pendientes
@@ -292,13 +294,13 @@ Un plan gratuito, un crédito o una alerta de presupuesto no prueban por sí sol
 | Métrica | Valor |
 | --- | --- |
 | Requisitos | 8 |
-| Fases del plan | 4 |
-| Tasks | 10 |
+| Fases del plan | 5 |
+| Tasks | 12 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
-| Tasks completadas | 10 |
+| Tasks completadas | 11 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **✅ COMPLETA — 1.1.0 T01–T10 (2026-11-17): PASS WITH WARNINGS, ver `evidence.md`** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada (2026-11-30), T12 espera el despliegue y la prueba en Azure; 11 de 12 tasks** |
 
 ## 18. Aprobación pendiente
 

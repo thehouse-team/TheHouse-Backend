@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Net.Http.Headers;
 using TheHouse.Application.Abstractions.Security;
@@ -32,6 +33,28 @@ public static class MediaEndpoint
 
     // Holgura para los encabezados multipart sobre el tamaño del archivo.
     private const int MultipartOverhead = 16 * 1024;
+
+    // NV-13 1.1.1: las 3 cargas multipart. El límite global de 64 KiB de
+    // `RequestBodyLimitMiddleware` corre antes del ruteo y las rechazaba con
+    // 413 aunque el archivo cumpliera el contrato (5 MB y 10 MB); estas rutas
+    // validan su propio límite en `ReadFileAsync`, después de la sesión y del
+    // rate limit, y Kestrel sigue en 64 KiB hasta que el endpoint lo sube.
+    private static readonly Regex UploadPath = new(
+        @"^/api/v1/landlord/(buildings/[^/]+/(photo|documents/[^/]+)|rooms/[^/]+/photos)/?$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100));
+
+    public static bool IsUpload(HttpRequest request)
+    {
+        var path = request.Path.Value ?? string.Empty;
+        if (!UploadPath.IsMatch(path))
+        {
+            return false;
+        }
+
+        var photos = path.TrimEnd('/').EndsWith("/photos", StringComparison.OrdinalIgnoreCase);
+        return photos ? HttpMethods.IsPost(request.Method) : HttpMethods.IsPut(request.Method);
+    }
 
     public static bool IsMedia(HttpContext context)
     {
