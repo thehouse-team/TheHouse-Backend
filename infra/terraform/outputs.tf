@@ -77,3 +77,13 @@ output "application_insights_name" {
   description = "NV-03 1.3.0-u2: its connection string goes to Observability__AzureMonitorConnectionString (identifies the resource; local auth is disabled)."
   value       = azurerm_application_insights.this.name
 }
+
+output "key_vault_uri" {
+  description = "NV-27: Key Vault URI for the `keyvaultref:` secret references."
+  value       = var.key_vault_enabled ? azurerm_key_vault.app[0].vault_uri : null
+}
+
+output "security_monitor_client_id" {
+  description = "NV-27: client id for the AZURE_MONITOR_CLIENT_ID repository variable."
+  value       = var.security_monitor_enabled ? azurerm_user_assigned_identity.security_monitor[0].client_id : null
+}

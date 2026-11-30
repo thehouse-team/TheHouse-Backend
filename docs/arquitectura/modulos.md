@@ -6,7 +6,7 @@ NV-01 1.3.0-u2 (T13). Constitución §6: cada módulo es dueño exclusivo de sus
 
 | Módulo | Specs | Colecciones (dueño exclusivo) | Componentes de `Application/UseCases` |
 | --- | --- | --- | --- |
-| Identity | NV-04, NV-05, NV-06, NV-10 | `users`, `refresh_tokens`, `deleted_accounts` | `RegistrationService`, `LoginService`, `LogoutService`, `SessionService`, `AccountService`, `AccountDeletionService` |
+| Identity | NV-04, NV-05, NV-06, NV-10, NV-27 | `users`, `refresh_tokens`, `deleted_accounts`, `user_mfa` | `RegistrationService`, `LoginService`, `LogoutService`, `SessionService`, `AccountService`, `AccountDeletionService`, `MfaService`, `MfaDeletionParticipant` |
 | Profile | NV-11 | `user_profiles`, `user_preferences` | `ProfileService`, `PreferencesService`, `ProfileDeletionParticipant` |
 | Catalog | NV-07, NV-08 | `universities`, `properties` | `UniversityQueryService`, `UniversitySearchService`, `UniversitySeedService`, `PropertyQueryService`, `PropertySeedService` |
 | Listings | NV-12 | `landlord_profiles`, `buildings`, `rooms` | `LandlordService`, `BuildingService`, `RoomService`, `ListingsDeletionParticipant` |

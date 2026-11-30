@@ -27,7 +27,8 @@ public sealed partial class DatabaseScriptTests(ITestOutputHelper output)
     {
         var schema = DatabaseScriptGenerator.RecordSchema(Root);
 
-        Assert.Equal(35, schema.Collections.Count);
+        // NV-27: + `user_mfa`.
+        Assert.Equal(36, schema.Collections.Count);
         Assert.Equal(["documents", "media"], schema.Buckets);
         Assert.All(schema.Indexes, index => Assert.Contains(index.Collection, schema.Collections));
         Assert.Equal(

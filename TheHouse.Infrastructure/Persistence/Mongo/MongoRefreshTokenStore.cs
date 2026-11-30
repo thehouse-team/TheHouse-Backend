@@ -36,6 +36,7 @@ public sealed class MongoRefreshTokenStore(IMongoDatabase database) : IRefreshTo
             CreatedAt = MongoDates.ToUtc(token.CreatedAt),
             ExpiresAt = MongoDates.ToUtc(token.ExpiresAt),
             SessionExpiresAt = MongoDates.ToUtc(token.SessionExpiresAt),
+            Mfa = token.Mfa,
         };
 
         try
@@ -194,6 +195,7 @@ public sealed class MongoRefreshTokenStore(IMongoDatabase database) : IRefreshTo
             RotatedAt = document.RotatedAt is { } rotated ? MongoDates.FromUtc(rotated) : null,
             RevokedAt = document.RevokedAt is { } revoked ? MongoDates.FromUtc(revoked) : null,
             RevokedReason = document.RevokedReason,
+            Mfa = document.Mfa,
         };
 
     public void Dispose() => indexGate.Dispose();

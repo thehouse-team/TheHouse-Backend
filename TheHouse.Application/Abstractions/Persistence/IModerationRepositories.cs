@@ -51,4 +51,17 @@ public interface IAuditRepository
     Task AppendAsync(AuditEvent auditEvent, CancellationToken cancellationToken);
 
     Task<(IReadOnlyList<AuditEvent> Items, long TotalItems)> ListAsync(int page, int pageSize, CancellationToken cancellationToken);
+
+    // NV-27: cadena de hashes. Último evento encadenado (mayor `sequence`).
+    Task<AuditEvent?> LastChainedAsync(CancellationToken cancellationToken);
+
+    // Inserta un evento encadenado; false si ese `sequence` ya existe (índice
+    // único): otra réplica escribió primero y hay que recalcular.
+    Task<bool> TryAppendChainedAsync(AuditEvent auditEvent, CancellationToken cancellationToken);
+
+    // Eventos encadenados desde `fromSequence`, en orden.
+    Task<IReadOnlyList<AuditEvent>> ListChainedAsync(long fromSequence, int limit, CancellationToken cancellationToken);
+
+    // Eventos anteriores a la cadena: cuántos y el id del último.
+    Task<(long Count, string? LastId)> UnchainedAsync(CancellationToken cancellationToken);
 }

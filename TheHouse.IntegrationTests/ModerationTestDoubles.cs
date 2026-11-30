@@ -170,6 +170,50 @@ public sealed class InMemoryModerationRepositories :
         return Task.CompletedTask;
     }
 
+    // NV-27: cadena de hashes con `sequence` único (como el índice de MongoDB).
+    public Task<AuditEvent?> LastChainedAsync(CancellationToken cancellationToken)
+    {
+        Guard(cancellationToken);
+        lock (gate)
+        {
+            return Task.FromResult(Audit.Where(item => item.Sequence is not null).OrderByDescending(item => item.Sequence).FirstOrDefault());
+        }
+    }
+
+    public Task<bool> TryAppendChainedAsync(AuditEvent auditEvent, CancellationToken cancellationToken)
+    {
+        Guard(cancellationToken);
+        lock (gate)
+        {
+            if (Audit.Any(item => item.Sequence == auditEvent.Sequence))
+            {
+                return Task.FromResult(false);
+            }
+
+            Audit.Add(auditEvent with { Id = $"e0e0e0e0e0e0e0e0{++sequence:x8}" });
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<IReadOnlyList<AuditEvent>> ListChainedAsync(long fromSequence, int limit, CancellationToken cancellationToken)
+    {
+        Guard(cancellationToken);
+        lock (gate)
+        {
+            return Task.FromResult<IReadOnlyList<AuditEvent>>(Audit.Where(item => item.Sequence >= fromSequence).OrderBy(item => item.Sequence).Take(limit).ToList());
+        }
+    }
+
+    public Task<(long Count, string? LastId)> UnchainedAsync(CancellationToken cancellationToken)
+    {
+        Guard(cancellationToken);
+        lock (gate)
+        {
+            var unchained = Audit.Where(item => item.Sequence is null).ToList();
+            return Task.FromResult(((long)unchained.Count, unchained.LastOrDefault()?.Id));
+        }
+    }
+
     Task<(IReadOnlyList<AuditEvent> Items, long TotalItems)> IAuditRepository.ListAsync(int page, int pageSize, CancellationToken cancellationToken)
     {
         Guard(cancellationToken);

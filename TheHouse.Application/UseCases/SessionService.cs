@@ -31,7 +31,8 @@ public sealed class SessionService(
 
     public async Task<LoginResponse> StartAsync(
         User user,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool mfa = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -48,9 +49,10 @@ public sealed class SessionService(
             sessionId,
             now,
             sessionExpiresAt,
+            mfa,
             cancellationToken);
 
-        var access = jwtTokenService.CreateAccessToken(user, sessionId);
+        var access = jwtTokenService.CreateAccessToken(user, sessionId, mfa);
 
         return new LoginResponse(
             access.Token,
@@ -138,11 +140,13 @@ public sealed class SessionService(
             rotated.SessionId,
             now,
             now.Add(options.SessionLifetime),
+            rotated.Mfa,
             cancellationToken);
 
         var access = jwtTokenService.CreateAccessToken(
             user,
-            rotated.SessionId);
+            rotated.SessionId,
+            rotated.Mfa);
 
         return new LoginResponse(
             access.Token,
@@ -172,7 +176,7 @@ public sealed class SessionService(
             cancellationToken);
     }
 
-    private async Task EnsureNotSuspendedAsync(string userId, CancellationToken cancellationToken)
+    public async Task EnsureNotSuspendedAsync(string userId, CancellationToken cancellationToken)
     {
         if (suspensions is not null && await suspensions.IsSuspendedAsync(userId, cancellationToken))
         {
@@ -192,6 +196,7 @@ public sealed class SessionService(
         string sessionId,
         DateTimeOffset now,
         DateTimeOffset sessionExpiresAt,
+        bool mfa,
         CancellationToken cancellationToken)
     {
         var value = SessionTokens.NewRefreshToken();
@@ -208,6 +213,7 @@ public sealed class SessionService(
                     ? tokenExpiresAt
                     : sessionExpiresAt,
                 SessionExpiresAt = sessionExpiresAt,
+                Mfa = mfa,
             },
             cancellationToken);
 

@@ -29,6 +29,7 @@ public static class LoginEndpoint
                 "Authenticate using email and password")
             .Accepts<LoginRequest>("application/json")
             .Produces<LoginResponse>(200)
+            .Produces<MfaChallengeResponse>(202)
             .ProducesValidationProblem(400)
             .ProducesProblem(401)
             .ProducesProblem(413)
@@ -144,6 +145,14 @@ public static class LoginEndpoint
                 response,
                 statusCode:
                     StatusCodes.Status200OK);
+        }
+        catch (MfaRequiredException exception)
+        {
+            // NV-27: contraseña correcta y MFA activo → segundo paso.
+            return Results.Json(
+                exception.Challenge,
+                statusCode:
+                    StatusCodes.Status202Accepted);
         }
         catch (JsonException)
         {

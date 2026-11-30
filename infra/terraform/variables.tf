@@ -230,3 +230,26 @@ variable "application_insights_daily_cap_gb" {
     error_message = "COST-001: application_insights_daily_cap_gb must be greater than 0 and at most 0.05."
   }
 }
+
+variable "key_vault_enabled" {
+  description = "NV-27 R03: Azure Key Vault Standard for the app secrets (estimated < $0.01 USD/month, M-BE-096 D4)."
+  type        = bool
+  default     = true
+}
+
+variable "key_vault_name" {
+  description = "NV-27: globally unique Key Vault name (3-24 characters)."
+  type        = string
+  default     = "kv-thehouse-u2"
+
+  validation {
+    condition     = can(regex("^[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$", var.key_vault_name))
+    error_message = "key_vault_name must be 3-24 letters, digits or hyphens, start with a letter."
+  }
+}
+
+variable "security_monitor_enabled" {
+  description = "NV-27 R06: read-only identity for the daily security monitoring workflow."
+  type        = bool
+  default     = true
+}

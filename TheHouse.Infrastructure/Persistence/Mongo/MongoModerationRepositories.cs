@@ -125,6 +125,19 @@ public sealed class AuditEventDocument
 
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; }
+
+    // NV-27: cadena de hashes (ausentes en los eventos anteriores a NV-27).
+    [BsonElement("sequence")]
+    [BsonIgnoreIfNull]
+    public long? Sequence { get; set; }
+
+    [BsonElement("prevHash")]
+    [BsonIgnoreIfNull]
+    public string? PrevHash { get; set; }
+
+    [BsonElement("hash")]
+    [BsonIgnoreIfNull]
+    public string? Hash { get; set; }
 }
 
 public sealed class MongoStaffRoleRepository(IMongoDatabase database) : IStaffRoleRepository, IDisposable
@@ -388,8 +401,12 @@ public sealed class MongoUserSuspensionRepository(IMongoDatabase database) : IUs
 }
 
 // Solo inserción y lectura: no existe método de actualización ni de borrado.
-public sealed class MongoAuditRepository(IMongoDatabase database) : IAuditRepository
+public sealed class MongoAuditRepository(IMongoDatabase database) : IAuditRepository, IDisposable
 {
+    private readonly SemaphoreSlim indexGate = new(1, 1);
+
+    private volatile bool indexReady;
+
     private IMongoCollection<AuditEventDocument> Collection => database.GetCollection<AuditEventDocument>("audit_events");
 
     public Task AppendAsync(AuditEvent auditEvent, CancellationToken cancellationToken) =>
@@ -415,10 +432,104 @@ public sealed class MongoAuditRepository(IMongoDatabase database) : IAuditReposi
                 .Skip((page - 1) * pageSize).Limit(pageSize)
                 .ToListAsync(cancellationToken);
             return ((IReadOnlyList<AuditEvent>)documents
-                .Select(item => new AuditEvent(item.Id.ToString(), item.ActorId, item.Action, item.TargetType, item.TargetId, item.Reason, MongoDates.FromUtc(item.CreatedAt)))
+                .Select(Map)
                 .ToArray(), total);
         });
+    // NV-27: bitácora encadenada.
+    public Task<AuditEvent?> LastChainedAsync(CancellationToken cancellationToken) =>
+        MongoCalls.Run(async () =>
+        {
+            var document = await Collection.Find(Builders<AuditEventDocument>.Filter.Ne(item => item.Sequence, null))
+                .SortByDescending(item => item.Sequence)
+                .FirstOrDefaultAsync(cancellationToken);
+            return document is null ? null : Map(document);
+        });
+
+    public async Task<bool> TryAppendChainedAsync(AuditEvent auditEvent, CancellationToken cancellationToken)
+    {
+        await EnsureIndexesAsync(cancellationToken);
+        try
+        {
+            await MongoCalls.Run(() => Collection.InsertOneAsync(
+                new AuditEventDocument
+                {
+                    Id = ObjectId.GenerateNewId(),
+                    ActorId = auditEvent.ActorId,
+                    Action = auditEvent.Action,
+                    TargetType = auditEvent.TargetType,
+                    TargetId = auditEvent.TargetId,
+                    Reason = auditEvent.Reason,
+                    CreatedAt = MongoDates.ToUtc(auditEvent.CreatedAt),
+                    Sequence = auditEvent.Sequence,
+                    PrevHash = auditEvent.PrevHash,
+                    Hash = auditEvent.Hash,
+                },
+                cancellationToken: cancellationToken));
+            return true;
+        }
+        catch (MongoWriteException exception) when (exception.WriteError?.Category == ServerErrorCategory.DuplicateKey)
+        {
+            return false;
+        }
+    }
+
+    public Task<IReadOnlyList<AuditEvent>> ListChainedAsync(long fromSequence, int limit, CancellationToken cancellationToken) =>
+        MongoCalls.Run(async () =>
+        {
+            var documents = await Collection.Find(Builders<AuditEventDocument>.Filter.Gte(item => item.Sequence, fromSequence))
+                .SortBy(item => item.Sequence)
+                .Limit(limit)
+                .ToListAsync(cancellationToken);
+            return (IReadOnlyList<AuditEvent>)documents.Select(Map).ToArray();
+        });
+
+    public Task<(long Count, string? LastId)> UnchainedAsync(CancellationToken cancellationToken) =>
+        MongoCalls.Run(async () =>
+        {
+            var filter = Builders<AuditEventDocument>.Filter.Eq(item => item.Sequence, null);
+            var count = await Collection.CountDocumentsAsync(filter, cancellationToken: cancellationToken);
+            var last = await Collection.Find(filter).SortByDescending(item => item.Id).FirstOrDefaultAsync(cancellationToken);
+            return (count, last?.Id.ToString());
+        });
+
+    private static AuditEvent Map(AuditEventDocument item) =>
+        new(item.Id.ToString(), item.ActorId, item.Action, item.TargetType, item.TargetId, item.Reason, MongoDates.FromUtc(item.CreatedAt), item.Sequence, item.PrevHash, item.Hash);
+
+    // Único parcial: solo los eventos encadenados llevan `sequence`.
+    private async Task EnsureIndexesAsync(CancellationToken cancellationToken)
+    {
+        if (indexReady)
+        {
+            return;
+        }
+
+        await indexGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!indexReady)
+            {
+                await MongoCalls.Run(() => Collection.Indexes.CreateOneAsync(
+                    new CreateIndexModel<AuditEventDocument>(
+                        Builders<AuditEventDocument>.IndexKeys.Ascending(item => item.Sequence),
+                        new CreateIndexOptions<AuditEventDocument>
+                        {
+                            Unique = true,
+                            Name = "ux_audit_events_sequence",
+                            PartialFilterExpression = Builders<AuditEventDocument>.Filter.Type(item => item.Sequence, MongoDB.Bson.BsonType.Int64),
+                        }),
+                    cancellationToken: cancellationToken));
+                indexReady = true;
+            }
+        }
+        finally
+        {
+            indexGate.Release();
+        }
+    }
+
+    public void Dispose() => indexGate.Dispose();
 }
+
 
 // Sin MongoDB habilitado, la moderación falla cerrada (503).
 public sealed class UnavailableModerationRepositories :
@@ -449,6 +560,10 @@ public sealed class UnavailableModerationRepositories :
     public Task<bool> DeleteAsync(string userId, CancellationToken cancellationToken) => throw new DependencyUnavailableException();
 
     public Task AppendAsync(AuditEvent auditEvent, CancellationToken cancellationToken) => throw new DependencyUnavailableException();
+    public Task<AuditEvent?> LastChainedAsync(CancellationToken cancellationToken) => throw new DependencyUnavailableException();
+    public Task<bool> TryAppendChainedAsync(AuditEvent auditEvent, CancellationToken cancellationToken) => throw new DependencyUnavailableException();
+    public Task<IReadOnlyList<AuditEvent>> ListChainedAsync(long fromSequence, int limit, CancellationToken cancellationToken) => throw new DependencyUnavailableException();
+    public Task<(long Count, string? LastId)> UnchainedAsync(CancellationToken cancellationToken) => throw new DependencyUnavailableException();
 
     Task<(IReadOnlyList<AuditEvent> Items, long TotalItems)> IAuditRepository.ListAsync(int page, int pageSize, CancellationToken cancellationToken) => throw new DependencyUnavailableException();
 }

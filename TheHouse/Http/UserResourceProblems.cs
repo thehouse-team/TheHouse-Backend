@@ -21,7 +21,7 @@ public static class UserResourceProblems
     // Agrega `code` y su `detail` si el endpoint lo indicó para este status.
     public static void ApplyCode(HttpContext context, ProblemDetails problem, int status)
     {
-        if (status is 400 or 403 or 404 or 409 or 410 or 415 or 422 or 429 or 503 &&
+        if (status is 400 or 401 or 403 or 404 or 409 or 410 or 415 or 422 or 429 or 503 &&
             context.Items.TryGetValue(CodeItem, out var value) &&
             value is string code &&
             DetailFor(code) is { } detail)
@@ -350,6 +350,14 @@ public static class UserResourceProblems
     public static string? DetailFor(string code) => code switch
     {
         "password_mismatch" => "La contraseña no es correcta.",
+        "mfa_already_enabled" => "La verificación en dos pasos ya está activa.",
+        "mfa_not_enabled" => "La verificación en dos pasos no está activa o no hay una inscripción pendiente.",
+        "mfa_setup_expired" => "La inscripción venció; vuelve a empezarla.",
+        "mfa_code_invalid" => "El código no es correcto o ya se usó.",
+        "mfa_token_invalid" => "El inicio de sesión venció; vuelve a iniciar sesión.",
+        "mfa_required" => "Esta acción requiere iniciar sesión con verificación en dos pasos.",
+        "mfa_required_for_staff" => "El staff no puede desactivar la verificación en dos pasos.",
+        "mfa_locked" => "Demasiados códigos incorrectos; espera unos minutos.",
         "smart_match_profile_incomplete" => "Para calcular la compatibilidad indica tu universidad, tu presupuesto máximo, con quién quieres vivir y el tipo de lugar.",
         "content_rejected" => "El contenido no cumple las reglas de la comunidad; corrígelo e intenta de nuevo.",
         "moderation_unavailable" => "No pudimos revisar el contenido en este momento; intenta de nuevo en unos segundos.",

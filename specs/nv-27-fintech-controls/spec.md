@@ -8,7 +8,7 @@
 | Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 5 de 9 tasks (código y pruebas, 2026-11-30); T04, T05, T07 y T09 esperan el merge, «OK PARA APPLY», la carga de secretos y el despliegue** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | Revisión de seguridad DevSecOps del 2026-11-30: «¿la seguridad está al nivel de aplicaciones bancarias o fintech?» → No (MFA, gestión de llaves, rotación, auditoría y monitoreo) |
 | No funcionales | RNF-02 (privacidad), RNF-09 (seguridad), RNF-19 (datos sensibles) |
@@ -233,9 +233,9 @@ Un plan gratuito, un crédito o una alerta de presupuesto no prueban por sí sol
 | Tasks | 9 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
-| Tasks completadas | 0 |
+| Tasks completadas | 5 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0 (2026-11-30)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 5 de 9 tasks (código y pruebas, 2026-11-30); T04, T05, T07 y T09 esperan el merge, «OK PARA APPLY», la carga de secretos y el despliegue** |
 
 ## 18. Aprobación pendiente
 
