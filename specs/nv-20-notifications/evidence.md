@@ -5,10 +5,10 @@
 | ID | NV-20 |
 | Documento | `evidence.md` |
 | Versión | 1.3.0 (1.2.0 y 1.1.0 abajo) |
-| Fecha | 2026-11-27 |
+| Fecha | 2026-11-30 |
 | Autorización | 1.3.0: «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-27: T09–T12, con el §6.1 de 1.3.0 validado antes por Mobile. 1.2.0: «Ya lo validó, apruebo y EJECUTA NV-20» — Victor Manuel Jose Jose, 2026-11-18: tasks T01–T08 (M-BE-078), con el contrato §6.1 validado antes por Mobile. 1.1.0: «Apruebo y EJECUTA», 2026-11-12 (M-BE-071) |
 | Rama | 1.3.0: `feat/nv-20-avisos-1-3-0`. 1.2.0: `feat/nv-20-push-fcm` → PR #65, merge `7c24535`. 1.1.0: `feat/nv-20-notifications` (PR #46) |
-| Resultado | **1.3.0: T09–T11 PASS en local (1,401/1,401); T12 pendiente del despliegue.** **🟡 PASS WITH WARNINGS (1.2.0), 7/8** — CI 1027/1027, desplegado en `ca-thehouse-u2--c7c24535-60-2` con el secreto de Firebase, prueba HTTP real de dispositivos 14/14; T05 espera el push en un teléfono real. 1.1.0: ✅ PASS WITH WARNINGS (25/25 en Azure) |
+| Resultado | **1.3.0: T09–T11 PASS en local (1,401/1,401) y desplegadas; T12 fase 1 en Azure 15/15 PASS (4 de 6 avisos), fase `moderacion` pendiente.** **🟡 PASS WITH WARNINGS (1.2.0), 7/8** — CI 1027/1027, desplegado en `ca-thehouse-u2--c7c24535-60-2` con el secreto de Firebase, prueba HTTP real de dispositivos 14/14; T05 espera el push en un teléfono real. 1.1.0: ✅ PASS WITH WARNINGS (25/25 en Azure) |
 
 No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni `terraform.tfstate`.
 
@@ -55,12 +55,30 @@ Autorización: Mobile validó el §6.1 de 1.3.0 el 2026-11-27 (`targetKind=room`
 - **Carga acotada:** hasta 200 avisos por cuarto, y se crean en la misma petición. Al suspender un edificio grande es el caso más pesado: está limitado por el máximo de 200 cuartos por edificio, solo lo puede hacer el staff y es poco frecuente en el piloto.
 - **Consultas sin índice nuevo:** `favorites` por `roomId` (como la consulta de NV-25) y `notifications` por `userId` y `dedupeKey`. Las dos colecciones son chicas en el piloto.
 
-### Pendiente (T12)
+### Despliegue y prueba real (T12)
 
-1. Isai mezcla el PR.
-2. El CD despliega y Victor aprueba.
-3. Prueba HTTP real en Azure de los 6 avisos con cuentas de prueba.
-4. Prueba conjunta con Mobile (bandeja y push). Con ella también se cierra T05.
+| Paso | Resultado |
+| --- | --- |
+| Merge | #106 → `d13b49a` |
+| CD | [46046907429](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46046907429), aprobado por Victor; todos los jobs en verde, incluido el DAST; `deploy` terminó a las 19:14 UTC del 2026-11-27 |
+| Revisión | `ca-thehouse-u2--cd13b49a-99-1`, `/health/ready` 200 |
+| Fase 1 en Azure (2026-11-27, 21:23 UTC, con 2 réplicas) | **15/15 PASS** con las cuentas de prueba de M-BE-094 (script local de operación) |
+
+| Aviso | Verificación en Azure |
+| --- | --- |
+| `agreement_proposed` | ✅ Al estudiante, destino `rental`, sin el código de cierre; el arrendador no lo recibe |
+| `agreement_cancelled` | ✅ Al estudiante, destino `rental` |
+| `review_received` | ✅ Al dueño, destino `room`, sin el texto de la reseña |
+| `favorite_unavailable` | ✅ A los 2 estudiantes que tenían el cuarto en favoritos, destino `room`; el arrendador no lo recibe |
+| `review_hidden` | ⏳ Fase `moderacion` |
+| `report_resolved` | ⏳ Fase `moderacion` |
+
+Dato de prueba cambiado: la solicitud pendiente de student2 en B01 quedó aceptada, porque la prueba la usó para el convenio.
+
+**Pendiente:**
+
+1. Fase `moderacion` (`review_hidden` y `report_resolved`): necesita «autorizo rol» para dar `admin` temporal a la cuenta revisora y, desde NV-27, el MFA de esa cuenta.
+2. Prueba conjunta con Mobile (bandeja y push). Con ella también se cierra T05.
 
 ## 1.2.0 — Notificaciones push con Firebase Cloud Messaging
 

@@ -8,7 +8,7 @@
 | Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 5 de 9 tasks (código y pruebas, 2026-11-30); T04, T05, T07 y T09 esperan el merge, «OK PARA APPLY», la carga de secretos y el despliegue** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 7 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098) y T09 espera el MFA de la cuenta revisora** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.0.0-borrador |
 | Plan | `plan.md` 1.0.0-borrador |
@@ -31,13 +31,13 @@
 
 ## F2 — Llaves y credenciales
 
-- [ ] **T04 · Key Vault** — Requisito: NV-27-R03 · Fase: F2 · Aceptación: Terraform con Key Vault Standard (RBAC, soft delete, purge protection) y rol `Key Vault Secrets User` para la identidad de la app, aplicado con «OK PARA APPLY»; Victor carga los 7 valores; la Container App usa referencias `keyvaultref:` y arranca con `/health/ready` 200; ningún valor en el repositorio ni en el estado de Terraform. · Evidencia: plan, apply y verificación. · Depende de: D4.
+- [x] **T04 · Key Vault** — Requisito: NV-27-R03 · Fase: F2 · Aceptación: Terraform con Key Vault Standard (RBAC, soft delete, purge protection) y rol `Key Vault Secrets User` para la identidad de la app, aplicado con «OK PARA APPLY»; Victor carga los 7 valores; la Container App usa referencias `keyvaultref:` y arranca con `/health/ready` 200; ningún valor en el repositorio ni en el estado de Terraform. · Evidencia: plan, apply y verificación. · Depende de: D4.
 - [ ] **T05 · Rotación de credenciales** — Requisito: NV-27-R04 · Fase: F2 · Aceptación: JWT con `kid`, validación con la llave actual y la anterior durante 2 horas; rotación de la contraseña de Atlas, del token de Upstash y de la llave JWT; la credencial anterior queda rechazada; `docs/seguridad/rotacion-credenciales.md` con procedimiento y registro; M-BE-088 actualizado. · Evidencia: verificación en Azure. · Depende de: T04, D5.
 
 ## F3 — Auditoría y monitoreo
 
 - [x] **T06 · Bitácora encadenada** — Requisito: NV-27-R05 · Fase: F3 · Aceptación: `sequence` único, `prevHash` y `hash` SHA-256 canónico con lock distribuido; evento `audit.chain.started` que sella los eventos anteriores; `GET /admin/audit/verify` (admin con MFA) y comando `--verify-audit` detectan un evento alterado, borrado o insertado. · Evidencia: pruebas de integración y de seguridad. · Depende de: D7.
-- [ ] **T07 · Monitoreo de seguridad y runbook** — Requisito: NV-27-R06 · Fase: F3 · Aceptación: `security-monitor.yml` diario y manual con OIDC y rol `Log Analytics Reader`; señales: logins fallidos, picos de 401/403/429, 5xx, cambios de rol, fallos y bloqueos de MFA y resultado de la verificación de la bitácora; issue con conteos sin datos personales si pasa los umbrales; `docs/seguridad/respuesta-incidentes.md`. · Evidencia: corrida del workflow. · Depende de: T03, T06, D6.
+- [x] **T07 · Monitoreo de seguridad y runbook** — Requisito: NV-27-R06 · Fase: F3 · Aceptación: `security-monitor.yml` diario y manual con OIDC y rol `Log Analytics Reader`; señales: logins fallidos, picos de 401/403/429, 5xx, cambios de rol, fallos y bloqueos de MFA y resultado de la verificación de la bitácora; issue con conteos sin datos personales si pasa los umbrales; `docs/seguridad/respuesta-incidentes.md`. · Evidencia: corrida del workflow. · Depende de: T03, T06, D6.
 
 ## F4 — Pruebas y evidencia
 
@@ -51,10 +51,10 @@
 | T01 | R01 | F1 | COMPLETA |
 | T02 | R01 | F1 | COMPLETA |
 | T03 | R02 | F1 | COMPLETA |
-| T04 | R03 | F2 | ABIERTA |
-| T05 | R04 | F2 | ABIERTA |
+| T04 | R03 | F2 | COMPLETA |
+| T05 | R04 | F2 | PARCIAL (JWT rotada; Atlas y Upstash diferidos, M-BE-098) |
 | T06 | R05 | F3 | COMPLETA |
-| T07 | R06 | F3 | ABIERTA |
+| T07 | R06 | F3 | COMPLETA |
 | T08 | R07 | F4 | COMPLETA |
 | T09 | R07 | F4 | ABIERTA |
 
@@ -81,6 +81,6 @@
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 5 de 9 tasks (código y pruebas, 2026-11-30); T04, T05, T07 y T09 esperan el merge, «OK PARA APPLY», la carga de secretos y el despliegue** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 7 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098) y T09 espera el MFA de la cuenta revisora** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

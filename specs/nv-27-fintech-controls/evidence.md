@@ -8,7 +8,8 @@
 | Fecha | 2026-11-30 |
 | Autorización | «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-30: NV-27 1.0.0 con D1–D7 (M-BE-096) y T01–T09 |
 | Rama | `feat/nv-27-controles-fintech` (spec en el PR #109) |
-| Resultado | **🟡 5 de 9 tasks (código y pruebas)**: T01, T02, T03, T06 y T08. T04, T05, T07 y T09 esperan el merge, «OK PARA APPLY», la carga de secretos y el despliegue |
+| Resultado | **🟡 7 de 9 tasks**: T01–T04 y T06–T08 en producción. T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098). T09 espera el MFA de la cuenta revisora y la prueba real |
+| Despliegue | `d67fe0d` (merge de #110), CD [46524528613](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46524528613), aprobado por Victor el 2026-11-30 |
 
 ## 1. Cambios por capa
 
@@ -20,7 +21,7 @@
 | Puertos | `IMfaPorts.cs` (nuevo), `IJwtTokenService.cs`, `IModerationRepositories.cs` | `IUserMfaRepository`, `IMfaChallengeStore`, `ISessionAssurance`; JWT con `mfa`; bitácora encadenada |
 | Infrastructure | `MongoUserMfaRepository.cs`, `RedisMfaChallengeStore.cs` (nuevos), `JwtTokenService.cs`, `JwtOptions.cs`, `MongoModerationRepositories.cs`, `MongoRefreshTokenStore.cs` | Colección `user_mfa` (único por usuario); retos en Redis con script Lua (intentos atómicos y TTL); JWT con `amr` y `kid`, y llave anterior para rotar; índice único parcial de `sequence` en `audit_events` |
 | Host | `MfaEndpoint.cs`, `MfaConfiguration.cs` (nuevos), `LoginEndpoint.cs`, `AdminEndpoint.cs`, `LoginConfiguration.cs`, `UserResourceProblems.cs`, `Program.cs` | 5 rutas de MFA, 202 del login, `GET /admin/audit/verify`, `JWT_PREVIOUS_SIGNING_KEY`, textos de error y comando `--verify-audit`. En Production el MFA del staff no se puede apagar por configuración |
-| Infraestructura (Terraform) | `security.tf` (nuevo), `variables.tf`, `outputs.tf` | Key Vault Standard (RBAC, soft delete, purge protection) con roles de lectura para la app y de administración para el operador; identidad `id-thehouse-u2-monitor` con OIDC desde `main` y rol `Log Analytics Reader`. **Sin aplicar** |
+| Infraestructura (Terraform) | `security.tf` (nuevo), `variables.tf`, `outputs.tf` | Key Vault Standard (RBAC, soft delete, purge protection) con roles de lectura para la app y de administración para el operador; identidad `id-thehouse-u2-monitor` con OIDC desde `main` y rol `Log Analytics Reader`. Aplicado el 2026-11-30 (§4) |
 | CI/CD | `.github/workflows/security-monitor.yml`, `.github/security/monitor.py` (nuevos) | Revisión diaria de 8 señales con umbrales; issue con conteos |
 | Documentación | `docs/seguridad/rotacion-credenciales.md`, `docs/seguridad/respuesta-incidentes.md` (nuevos), `docs/arquitectura/modulos.md`, `scripts/db/01-schema.mongodb.js` | Runbooks de rotación e incidentes; módulo Identity con `user_mfa`; script de base de datos regenerado (36 colecciones) |
 
@@ -50,13 +51,35 @@
 - **Contrato:** el 200 del login no cambia; el 202 solo aparece si el usuario activa MFA, así que Mobile no tiene que cambiar nada.
 - **Terraform:** `#trivy:ignore:AVD-AZU-0013` solo en el Key Vault, justificado: Container Apps en plan de consumo no tiene IP fija ni es servicio de confianza, y el endpoint privado cuesta (§5).
 
-## 4. Pendiente (orden de ejecución)
+## 4. Ejecución en Azure (2026-11-30)
 
-1. Merge de la spec (#109) y de este PR. El CD **todavía no** se aprueba.
-2. `terraform plan` → «OK PARA APPLY» → Key Vault e identidad de monitoreo (T04 y T07). El plan conserva las 2 réplicas de la ventana de evaluación.
-3. Victor carga los secretos en Key Vault (incluido `mfa-encryption-key`, 32 bytes en base64) y cambia la Container App a `keyvaultref:` y `Mfa__EncryptionKey`. **Debe hacerse antes de aprobar el CD**, o el staff no podrá entrar.
-4. Aprobar el CD.
-5. El staff inscribe su MFA.
-6. Rotar Atlas, Upstash y la llave JWT con traslape (T05).
-7. Variables del repositorio para el monitoreo y primera corrida (T07).
-8. Prueba real en Azure (`.azure-check`) y cierre de esta evidencia (T09).
+No se leyó ni se mostró ningún valor de secreto. Los valores los generó o copió Victor con un script local de operación (fuera de git) que los escribe en Key Vault desde un archivo temporal que se borra al instante. Las verificaciones usan solo nombres, versiones, fechas y códigos HTTP.
+
+| # | Paso | Autorización | Resultado |
+| --- | --- | --- | --- |
+| 1 | Terraform: identidad `id-thehouse-u2-monitor`, credencial OIDC desde `main` y rol `Log Analytics Reader` | «OK PARA APPLY» | 3 recursos creados. El Key Vault falló con `MissingSubscriptionRegistration` |
+| 2 | Registrar el proveedor `Microsoft.KeyVault` en la suscripción (sin costo) | «Autorizo registrarlo» | `Registered` |
+| 3 | Terraform: Key Vault `kv-thehouse-u2` (Standard, RBAC, purge protection, borrado suave de 7 días), `Key Vault Secrets User` para la identidad de la app y `Key Vault Secrets Officer` para el operador | «OK PARA APPLY» (plan nuevo: 3 to add, 0 to change, 0 to destroy) | Terraform marcó error justo después de crear el vault, que aún no respondía. Se importó al estado y se aplicaron los 2 roles del mismo plan: 2 added, 0 changed, 0 destroyed |
+| 4 | Victor genera la llave del MFA (32 bytes aleatorios), la carga como `mfa-encryption-key` y la Container App la lee en `Mfa__EncryptionKey` | Antes de aprobar el CD | Hecho; el valor nunca se imprimió |
+| 5 | CD de `d67fe0d` | Aprobación de Victor | Desplegado a las 22:56 UTC en `ca-thehouse-u2--cd67fe0d-103-1` con 2 réplicas; las rutas de MFA responden 401 sin sesión |
+| 6 | Variables del repositorio (identificadores, no secretos) y primera corrida manual de `security-monitor.yml` | — | Run [46534148769](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46534148769): success (23:10 UTC) |
+| 7 | Fase `migrar`: `mongodb-uri`, `redis-connection`, `firebase-service-account`, `genai-service-key` y `media-document-master-key` copiados a Key Vault, y la Container App cambiada a `keyvaultref:` con la identidad de la app | — | Copiados a las 23:22 UTC. El script se cortó antes de reiniciar porque PowerShell 5.1 con `Stop` trató un aviso de `az` en stderr como error. Se corrigió el script (`Continue`, pasos idempotentes que se saltan las referencias ya hechas y fase `reiniciar`) |
+| 8 | Fase `reiniciar` | — | `/health/ready` 200: la app arranca leyendo de Key Vault |
+| 9 | Fase `jwt`: la llave actual pasa a `jwt-previous-signing-key` (`JWT_PREVIOUS_SIGNING_KEY`) y se genera una nueva en `jwt-signing-key` | — | 23:29 UTC, revisión `ca-thehouse-u2--0000023`; `/health/ready` 200. Los tokens nuevos llevan el `kid` nuevo y los anteriores siguen válidos durante el traslape |
+| 10 | Verificación final (23:41 UTC) | — | Los 7 secretos de la app y la llave anterior son referencias a Key Vault; revisión `0000023` con 2 réplicas; `/health/ready`, `/api/v1/universities` y `/api/v1/rooms/search` en 200 |
+
+### Rotación de credenciales (T05)
+
+| Credencial | Estado |
+| --- | --- |
+| Llave JWT | ✅ Rotada con traslape. Falta la fase `jwt-fin` (≥ 2 h después): quitar `JWT_PREVIOUS_SIGNING_KEY`, quitar el secreto de la Container App y deshabilitar la llave anterior en Key Vault |
+| Contraseña de Atlas (`thehouse-backend`) | ⏸ Diferida por decisión de Victor (M-BE-098). `mongodb-uri` ya está en Key Vault (1 versión) y se rota con la fase `atlas` |
+| Contraseña de Upstash | ⏸ Diferida (M-BE-098). `redis-connection` ya está en Key Vault (1 versión) y se rota con la fase `upstash` |
+
+**Regla operativa:** la contraseña de Atlas o de Upstash no se cambia en su consola sin cargar la cadena nueva en Key Vault en el mismo paso. Si no, la API sigue viva solo mientras duren sus conexiones abiertas y falla en el siguiente reinicio o revisión.
+
+## 5. Pendiente
+
+1. Fase `jwt-fin` de la llave JWT.
+2. La cuenta revisora activa su MFA en la consola local de revisión y Victor corre la prueba real (`nv27_azure_check.py`, 9 comprobaciones): reto 202 sin tokens, segundo paso 200, `amr` = `pwd` + `mfa`, `kid` en el encabezado, reto de un solo uso, cola de revisión 200, MFA activo y obligatorio, el staff no puede desactivarlo y el refresh conserva el MFA. Con eso se cierra T09.
+3. Rotar Atlas y Upstash cuando Victor lo decida (M-BE-098) y registrarlo en `docs/seguridad/rotacion-credenciales.md`.

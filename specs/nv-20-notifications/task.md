@@ -8,7 +8,7 @@
 | Fecha | 2026-11-17 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-18 («Apruebo y EJECUTA»: aprobación de 1.2.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T08; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-20-notifications/`; sin comandos en Production); 1.3.0: Victor Manuel Jose Jose — 2026-11-27 («Apruebo y EJECUTA» de T09–T12, después de la validación del §6.1 por el responsable de Mobile; mismas rutas, sin paquetes, colecciones ni índices nuevos) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.2.0: 7 de 8 tasks (2026-11-19), T05 espera la prueba del push en un teléfono real con Mobile; 1.3.0: T09–T11 implementadas (2026-11-27), T12 espera el despliegue y la prueba en Azure; 10 de 12 tasks** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.2.0: 7 de 8 tasks (2026-11-19), T05 espera la prueba del push en un teléfono real con Mobile; 1.3.0: T09–T11 desplegadas (2026-11-27, revisión `cd13b49a-99-1`), T12 con 4 de 6 avisos probados en Azure (15/15) y la fase `moderacion` pendiente; 10 de 12 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.3.0 |
 | Plan | `plan.md` 1.3.0 |
@@ -95,6 +95,6 @@
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.2.0: 7 de 8 tasks (2026-11-19), T05 espera la prueba del push en un teléfono real con Mobile; 1.3.0: T09–T11 implementadas (2026-11-27), T12 espera el despliegue y la prueba en Azure; 10 de 12 tasks** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.2.0: 7 de 8 tasks (2026-11-19), T05 espera la prueba del push en un teléfono real con Mobile; 1.3.0: T09–T11 desplegadas (2026-11-27, revisión `cd13b49a-99-1`), T12 con 4 de 6 avisos probados en Azure (15/15) y la fase `moderacion` pendiente; 10 de 12 tasks** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

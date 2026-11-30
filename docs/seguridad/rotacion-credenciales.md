@@ -24,4 +24,5 @@ Procedimiento para rotar las credenciales del backend sin cortar el servicio. Lo
 
 | Fecha | Secreto | Motivo | Quién | Verificación |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | — |
+| 2026-11-30 | `jwt-signing-key` | Rotación inicial de NV-27 (D5) | Victor | `kid` nuevo, traslape con `jwt-previous-signing-key`, revisión `0000023` y `/health/ready` 200 |
+| — | `mongodb-uri`, `redis-connection` | Diferidas por decisión de Victor (M-BE-098) | — | Ya se leen desde Key Vault; se rotan con las fases `atlas` y `upstash` |

@@ -49,9 +49,16 @@ El 413 sale de la aplicación, no del ingress. `RequestBodyLimitMiddleware` corr
 - **Siguen los límites del contrato:** 5 MB por foto, 10 MB por documento, 40 megapíxeles, firma de bytes y cuota de 60 MB por arrendador.
 - **Coincidencia exacta:** la excepción es por método y ruta exactos; cualquier otra ruta, método o sufijo sigue con 64 KiB (9 casos de prueba).
 
-### Pendiente (T12)
+### Despliegue (T12)
 
-Despliegue por el CD, prueba HTTP real en Azure con una foto y un documento de más de 64 KiB, y aviso a Mobile.
+| Paso | Resultado |
+| --- | --- |
+| Merge | #108 → `aaa77f5` |
+| CD | [46472801676](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46472801676), aprobado por Victor; `deploy` terminó a las 19:19 UTC del 2026-11-30 |
+| Revisión | `ca-thehouse-u2--caaa77f5-100-1` con 2 réplicas, `/health/ready` 200 |
+| Mobile | Avisado; volvió a subir fotos después del despliegue |
+
+**Pendiente:** la prueba HTTP real en Azure con una foto y un documento de más de 64 KiB (`nv13_upload_check.py`, script local de operación) para cerrar T12.
 
 ## 1. Cambios por capa
 
