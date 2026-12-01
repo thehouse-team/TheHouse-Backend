@@ -286,7 +286,7 @@ jobs:
       - resolve
       - publish
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # NV-29: dos escaneos ZAP con sesión de hasta 12 min cada uno
+    timeout-minutes: 60 # NV-29: dos escaneos ZAP con sesión de hasta 10 min cada uno
     permissions:
       contents: read
     services:
@@ -354,35 +354,19 @@ jobs:
       # NV-29 T03 (M-BE-101): el escaneo anterior va sin sesión y los
       # endpoints autenticados le responden 401. Estos dos escaneos activos
       # usan cuentas de estudiante y de arrendador creadas en esta API
-      # efímera (nunca en producción). Staff queda fuera (D4).
-      - name: Sesiones de prueba para ZAP (NV-29)
-        run: python3 .github/scripts/ephemeral_session.py --base-url http://127.0.0.1:8080 --out zap
+      # efímera (nunca en producción). Staff queda fuera (D4). Cada rol
+      # obtiene su token justo antes de su escaneo (el token dura 15 min).
+      - name: Sesión de estudiante para ZAP (NV-29)
+        run: python3 .github/scripts/ephemeral_session.py --base-url http://127.0.0.1:8080 --role student --out zap
 
-      - name: ZAP API scan con sesión (NV-29)
-        shell: bash
-        run: |
-          set +e
-          chmod -R 777 zap
-          status=0
-          for role in student landlord; do
-            if [ "$role" = "student" ]; then token="$ZAP_STUDENT_TOKEN"; else token="$ZAP_LANDLORD_TOKEN"; fi
-            docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
-              zap-api-scan.py -t /zap/wrk/openapi-session.json -f openapi -O http://127.0.0.1:8080 \
-              -c rules.tsv -J "zap-api-$role.json" -r "zap-api-$role.html" -I \
-              -z "-config scanner.maxScanDurationInMins=12 -config replacer.full_list(0).description=xfp -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=X-Forwarded-Proto -config replacer.full_list(0).regex=false -config replacer.full_list(0).replacement=https -config replacer.full_list(1).description=xff -config replacer.full_list(1).enabled=true -config replacer.full_list(1).matchtype=REQ_HEADER -config replacer.full_list(1).matchstr=X-Forwarded-For -config replacer.full_list(1).regex=false -config replacer.full_list(1).replacement=198.51.100.10 -config replacer.full_list(2).description=auth -config replacer.full_list(2).enabled=true -config replacer.full_list(2).matchtype=REQ_HEADER -config replacer.full_list(2).matchstr=Authorization -config replacer.full_list(2).regex=false -config replacer.full_list(2).replacement=Bearer $token"
-            code=$?
-            # Los reportes no deben llevar el token aunque ZAP lo copie en alguna evidencia.
-            for report in "zap/zap-api-$role.json" "zap/zap-api-$role.html"; do
-              [ -f "$report" ] && TOKEN="$token" python3 -c 'import os,sys; p=sys.argv[1]; t=os.environ["TOKEN"]; s=open(p,encoding="utf-8",errors="replace").read(); open(p,"w",encoding="utf-8").write(s.replace(t,"<token>"))' "$report"
-            done
-            if [ "$code" -ge 3 ]; then
-              echo "::error::ZAP con sesión de $role no pudo completar el escaneo (código $code)."
-              status=1
-              continue
-            fi
-            python3 .github/scripts/zap_gate.py "zap/zap-api-$role.json" "ZAP API scan con sesión de $role (entorno efímero)" || status=1
-          done
-          exit $status
+      - name: ZAP API scan con sesión de estudiante (NV-29)
+        run: bash .github/scripts/zap_session_scan.sh student
+
+      - name: Sesión de arrendador para ZAP (NV-29)
+        run: python3 .github/scripts/ephemeral_session.py --base-url http://127.0.0.1:8080 --role landlord --out zap
+
+      - name: ZAP API scan con sesión de arrendador (NV-29)
+        run: bash .github/scripts/zap_session_scan.sh landlord
 
       - name: Logs de la API ante fallo
         if: failure()

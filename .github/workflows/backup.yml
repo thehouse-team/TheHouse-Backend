@@ -66,6 +66,23 @@ jobs:
             exit 1
           fi
 
+      # D6 (NV-29): en un repositorio público cualquier usuario de GitHub puede
+      # descargar los artifacts. Aunque el respaldo va cifrado, no se publica
+      # sin una decisión explícita de Victor (variable BACKUP_PUBLIC_ARTIFACT_ACCEPTED).
+      - name: Visibilidad del repositorio
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACCEPTED: ${{ vars.BACKUP_PUBLIC_ARTIFACT_ACCEPTED }}
+        run: |
+          set -euo pipefail
+          visibility="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .visibility)"
+          echo "Visibilidad: $visibility"
+          if [ "$visibility" = "public" ] && [ "$ACCEPTED" != "true" ]; then
+            echo "::error::El repositorio es público: el respaldo no se publica como artifact sin la decisión D6 de NV-29."
+            exit 1
+          fi
+
       - name: Herramientas con versión fija y SHA-256 verificado
         shell: bash
         run: |
@@ -119,6 +136,8 @@ jobs:
           name="thehouse_u2-$(date -u +%Y%m%dT%H%M%SZ).archive.gz.age"
           age -r "$RECIPIENT" -o "out/$name" "$RUNNER_TEMP/backup/dump.archive.gz"
           echo "Cifrado: $name, $(stat -c %s "out/$name") bytes."
+          # Sirve para detectar si el artifact se corrompe o se cambia; no sustituye una restauración.
+          echo "SHA-256 del archivo cifrado: $(sha256sum "out/$name" | cut -d' ' -f1)"
 
       - name: Borrar el respaldo sin cifrar
         if: always()

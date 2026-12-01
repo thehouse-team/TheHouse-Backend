@@ -64,6 +64,17 @@ La auditoría del 2026-12-01 dejó la seguridad en ~83% y señaló dos controles
 | D3 | Llaves de cifrado | Par `age` generado por Victor en su equipo; la pública como variable de repositorio y la privada en su gestor de contraseñas | Contraseña simétrica en un secreto de GitHub: el CI podría descifrar |
 | D4 | Alcance del DAST con sesión | Roles estudiante y arrendador; **sin staff**, para no tener que automatizar MFA ni dar privilegios a un escáner | Incluir staff: necesita automatizar el TOTP |
 | D5 | Gate del DAST con sesión | Una alerta **High** hace fallar el CD; Medium y Low quedan como advertencia en el reporte | Solo advertir: no sería un control real |
+| D6 | **Repositorio público** (hallazgo de la revisión del 2026-12-01) | El backend es público: cualquier usuario de GitHub puede descargar los artifacts. El workflow **falla antes del `mongodump`** mientras Victor no elija: **A.** repositorio privado `TheHouse-Backups` solo para el respaldo (recomendada, $0); **B.** aceptar el artifact cifrado en el repo público (variable `BACKUP_PUBLIC_ARTIFACT_ACCEPTED`); **C.** hacer privado el backend. **PENDIENTE de Victor** | Publicar sin decidir |
+
+### 4.1 Ajustes de la revisión del 2026-12-01
+
+La revisión del equipo detectó, y la implementación ya corrige:
+
+- El access token dura 15 minutos: cada rol obtiene su sesión **justo antes de su escaneo** y el escaneo activo dura como máximo 10 minutos.
+- Antes de escanear se comprueba que la sesión es efectiva (sin token 401, con token 200). Si no, el CD falla y nunca sigue como escaneo anónimo.
+- El encabezado `Authorization` solo se agrega a peticiones al origen efímero (`^http://127\.0\.0\.1:8080/`), y el OpenAPI del escaneo solo apunta a ese origen.
+- El job del respaldo imprime el SHA-256 del archivo cifrado.
+- El runbook documenta los límites de consistencia de `mongodump` sin `--oplog`, RPO (hasta 7 días), RTO objetivo (4 h, por medir) y el acceso de red de Atlas (`0.0.0.0/0`, M-BE-088).
 
 ## 5. Fuera de alcance
 
