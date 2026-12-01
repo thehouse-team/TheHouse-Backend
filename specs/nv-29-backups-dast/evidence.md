@@ -42,6 +42,24 @@ No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni
 
 **Límite:** Docker no estaba disponible en el equipo, así que el respaldo y los escaneos con sesión se prueban por primera vez en GitHub Actions. Si `verify-ephemeral` falla, el CD no despliega y producción sigue en la revisión anterior.
 
+## 2.1 DAST con sesión en GitHub Actions (T03, 2026-12-01)
+
+Primer CD con NV-29: run [46592169773](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46592169773), commit `5ee00d1` (merge de #118), ZAP 2.17.0, job `verify-ephemeral` en verde. Reportes del artifact `verify-ephemeral` (14 días).
+
+| Escaneo | Sesión | Rutas con alerta | High | Medium | Low | Info | Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `zap-api` (anterior, sin sesión) | — | 15 | **0** | 1 (90022, divulgación de error) | 3 | 2 | ✅ PASS |
+| `zap-api-student` | Estudiante, comprobada (401 sin token, 200 con token) | **364** | **0** | 0 | 2 (90004 CORP, 100001 Content-Type) | 3 | ✅ PASS |
+| `zap-api-landlord` | Arrendador con perfil, comprobada | **364** | **0** | 0 | 2 (90004 CORP, 100001 Content-Type) | 3 | ✅ PASS |
+
+- **La sesión sí llegó:** con sesión, ZAP produjo resultados en 364 rutas por rol, contra 15 sin sesión. Los 401 y 399 avisos informativos «Client Error» son las respuestas 4xx esperadas del escaneo activo (validación, BOLA y conflictos).
+- **Sin tokens publicados:** ningún JWT ni marcador `<token>` en los 6 reportes.
+- **Pendiente de seguimiento (no bloquea, Medium):** la alerta 90022 del escaneo sin sesión ya existía antes de NV-29; se revisa aparte.
+
+## 2.2 Repositorio privado de respaldos (D6 = A)
+
+`thehouse-team/TheHouse-Backups` creado por Victor (privado). Contenido inicial subido por el agente con su autorización (commit `c4c5c44` en `main`): `backup.yml`, `scripts/backup_verify.py` y `README.md`. GitHub lo registra como workflow activo «Respaldo semanal de MongoDB».
+
 ## 3. Pendiente
 
 0. ~~D6~~ **Decidido: opción A** (2026-12-01). El respaldo se movió al repositorio privado `thehouse-team/TheHouse-Backups`; Victor lo crea y el agente sube el contenido inicial.
