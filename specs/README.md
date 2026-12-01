@@ -36,6 +36,7 @@ Orden de bloques del proyecto (M-BE-027 y regla del equipo): base (NV-01) → in
 | NV-26 | [Script de la base de datos para la entrega](nv-26-database-script/spec.md) | **✅ APROBADA** | **✅ COMPLETA — 1.0.0 T01–T07 (2026-11-20): PASS, ver `evidence.md`** | 7/7 |
 | NV-27 | [Controles de seguridad de nivel fintech](nv-27-fintech-controls/spec.md) | **✅ APROBADA** | **🟡 EN EJECUCIÓN — 1.0.0: 8 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción y prueba real 9/9 en Azure; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098)** | 8/9 |
 | NV-28 | [Pruebas por endpoint y MCP del proyecto](nv-28-endpoint-tests-mcp/spec.md) | **✅ APROBADA** | **✅ EJECUTADA — 6 de 6 tasks (2026-12-01): 139 endpoints sin huecos de prueba, 1,456/1,456 en local y MCP de Microsoft Learn; ver `evidence.md`** | 6/6 |
+| NV-29 | [Respaldos cifrados y DAST con sesión](nv-29-backups-dast/spec.md) | **✅ APROBADA** | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** | 0/6 |
 
 ## 2. Cobertura de requerimientos funcionales
 
