@@ -8,12 +8,12 @@
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato); 1.1.2: Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA» de D1–D4 y T13, corrección del reemplazo de documentos; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 implementada (2026-12-01, 1,428/1,428 en local); T12 espera el despliegue y la prueba en Azure; 12 de 13 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.1.2 |
 | Plan | `plan.md` 1.1.2 |
 | Tasks totales | 13 |
-| Tasks completadas | 11 |
+| Tasks completadas | 12 |
 
 ## Reglas de esta lista
 
@@ -52,7 +52,7 @@
 
 ## F6 — Corrección 1.1.2
 
-- [ ] **T13 · Reemplazo de documentos** — Requisito: NV-13-R03 · Fase: F6 · Aceptación: Reemplazar `ine` o `property_proof` responde 200 y conserva el `id`; queda un solo documento por edificio y `kind`; el revisor descarga el contenido nuevo; la cuota cuenta solo el nuevo; sin archivos huérfanos en GridFS cuando el guardado falla o cuando se reemplaza; dos cargas simultáneas no dejan dos documentos; el doble de pruebas aplica la regla del `_id` inmutable. · Evidencia: pruebas de integración y `evidence.md`. · Depende de: D1–D4 de la spec 1.1.2.
+- [x] **T13 · Reemplazo de documentos** — Requisito: NV-13-R03 · Fase: F6 · Aceptación: Reemplazar `ine` o `property_proof` responde 200 y conserva el `id`; queda un solo documento por edificio y `kind`; el revisor descarga el contenido nuevo; la cuota cuenta solo el nuevo; sin archivos huérfanos en GridFS cuando el guardado falla o cuando se reemplaza; dos cargas simultáneas no dejan dos documentos; el doble de pruebas aplica la regla del `_id` inmutable. · Evidencia: pruebas de integración y `evidence.md`. · Depende de: D1–D4 de la spec 1.1.2.
 
 ## Matriz task → requisito
 
@@ -70,7 +70,7 @@
 | T10 | R08 | F4 | COMPLETA |
 | T11 | R06 | F5 | COMPLETA |
 | T12 | R07 | F5 | ABIERTA |
-| T13 | R03 | F6 | ABIERTA |
+| T13 | R03 | F6 | COMPLETA |
 
 ## Cobertura requisito → task
 
@@ -91,11 +91,11 @@
 | --- | --- |
 | Requisitos | 8 |
 | Tasks | 13 |
-| Tasks abiertas | 2 |
-| Tasks completadas | 11 |
+| Tasks abiertas | 1 |
+| Tasks completadas | 12 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 implementada (2026-12-01, 1,428/1,428 en local); T12 espera el despliegue y la prueba en Azure; 12 de 13 tasks** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

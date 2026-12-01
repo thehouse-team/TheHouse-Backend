@@ -111,7 +111,9 @@ public sealed class MediaTests
         await store.SaveDocumentAsync(Document("6a000000000000000000000c", "b1", DocumentKinds.Ine), [2], CancellationToken.None);
         await store.AddPhotoAsync(Photo("6a000000000000000000000d", "b1", "r1"), [1], [2], CancellationToken.None);
 
-        Assert.Equal("6a000000000000000000000c", Assert.Single(store.Documents.Values).Id);
+        // NV-13 1.1.2 (D1): el reemplazo conserva el id del anterior, con el contenido nuevo.
+        Assert.Equal("6a000000000000000000000b", Assert.Single(store.Documents.Values).Id);
+        Assert.Equal(new byte[] { 2 }, store.DocumentBytes["6a000000000000000000000b"]);
         await new MediaPort(store, new ManualTimeProvider(Now)).DeleteRoomAsync("r1", CancellationToken.None);
         Assert.Empty(store.Photos);
         await new MediaPort(store, new ManualTimeProvider(Now)).DeleteBuildingAsync("b1", CancellationToken.None);
