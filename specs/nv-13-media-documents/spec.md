@@ -8,7 +8,7 @@
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato); 1.1.2: Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA» de D1–D4 y T13, corrección del reemplazo de documentos; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 implementada (2026-12-01, 1,428/1,428 en local); T12 espera el despliegue y la prueba en Azure; 12 de 13 tasks** |
+| Estado de ejecución | **✅ EJECUTADA — 13 de 13 tasks: 1.1.0 (T01–T10, 2026-11-17), 1.1.1 (T11, revisión `caaa77f5-100-1`) y 1.1.2 (T13, revisión `c3b50190-106-1`); T12 con prueba real en Azure 5/5 (2026-12-01)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | RF-76, RF-77 (foto del edificio, fotos de cuartos e identificación); RNF-19 (documentos sensibles) (`Requerimientos_TheHouse_v2`) |
 | No funcionales | RNF-02, RNF-09, RNF-19 |
@@ -314,9 +314,9 @@ Un plan gratuito, un crédito o una alerta de presupuesto no prueban por sí sol
 | Tasks | 13 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
-| Tasks completadas | 12 |
+| Tasks completadas | 13 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 implementada (2026-12-01, 1,428/1,428 en local); T12 espera el despliegue y la prueba en Azure; 12 de 13 tasks** |
+| Estado de ejecución | **✅ EJECUTADA — 13 de 13 tasks: 1.1.0 (T01–T10, 2026-11-17), 1.1.1 (T11, revisión `caaa77f5-100-1`) y 1.1.2 (T13, revisión `c3b50190-106-1`); T12 con prueba real en Azure 5/5 (2026-12-01)** |
 
 ## 18. Aprobación pendiente
 
