@@ -4,14 +4,14 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `plan.md` |
-| Versión | 1.1.1 |
-| Fecha | 2026-11-30 |
+| Versión | 1.1.2 |
+| Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
-| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada y desplegada (2026-11-30, revisión `caaa77f5-100-1`), T12 espera la prueba de cargas en Azure; 11 de 12 tasks** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato); 1.1.2: Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA» de D1–D4 y T13, corrección del reemplazo de documentos; mismas rutas, sin cambios de contrato) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
-| Spec | `spec.md` 1.1.1 |
-| Tasks | `task.md` 1.1.1 |
+| Spec | `spec.md` 1.1.2 |
+| Tasks | `task.md` 1.1.2 |
 
 Plan preparado para revisión. No crea código, colecciones ni índices hasta la autorización «EJECUTA».
 
@@ -36,6 +36,7 @@ Principios:
 | F3 | Seguridad, autorización y límites | R06 | T06 | Validación, límites y privacidad |
 | F4 | Pruebas y evidencia | R07, R08 | T07, T08, T09, T10 | Contrato para Mobile y despliegue; Pruebas, seguridad y evidencia |
 | F5 | Corrección 1.1.1 | R06, R07 | T11, T12 | Cargas reales sin el límite global de 64 KiB; despliegue y prueba en Azure |
+| F6 | Corrección 1.1.2 | R03 | T13 | Reemplazar un documento existente sin 503 ni archivos huérfanos |
 
 ## 3. Detalle de fases
 
@@ -76,7 +77,15 @@ Principios:
 - **T11 · Cargas sin el límite global de 64 KiB** (R06): `MediaEndpoint.IsUpload` reconoce solo las 3 cargas multipart por método y ruta; `RequestBodyLimitMiddleware` las deja pasar y cada una aplica su límite (5 MB o 10 MB) después de la sesión; el resto de la API sigue en 64 KiB. Pruebas con archivos reales (JPEG de cientos de KB, PDF de 300 KB y 9 MB), límites del contrato, sin sesión 401 y límite global en otra ruta.
 - **T12 · Despliegue y prueba real** (R07): desplegado por el CD; prueba en Azure con un archivo de más de 64 KiB; aviso a Mobile.
 
-**Criterios de salida:** Mobile sube su foto (243,964 bytes) y sus documentos sin 413.
+**Criterios de salida:** Mobile sube su foto (243,964 bytes) y sus documentos sin 413. T12 también prueba el reemplazo de un documento existente, así que depende de T13.
+
+### F6 — Corrección 1.1.2
+
+**Requisitos:** NV-13-R03. **Tasks:** T13.
+
+- **T13 · Reemplazo de documentos** (R03): `MongoMediaRepository.SaveDocumentAsync` busca el documento del edificio y `kind`; si existe, lo reemplaza **por su `_id`** conservándolo (D1) y borra el archivo que sustituyó; si no existe, lo inserta, y si otra carga lo creó al mismo tiempo (llave duplicada en `ux_verification_documents_building_kind`) repite como reemplazo (D3). Si algo falla después de subir el archivo, lo borra de GridFS antes de responder (D2). `MediaService` responde con el `id` que quedó guardado. El doble `MediaTestDoubles` conserva el `id` al reemplazar (D4). Pruebas: subir y reemplazar `ine` y `property_proof` → 200 las dos veces con el mismo `id`, un solo documento por `kind`, el revisor descarga el contenido nuevo y la cuota cuenta solo el nuevo.
+
+**Criterios de salida:** pruebas verdes en local y CI; sin cambios de contrato. Después del despliegue, T12 reemplaza en Azure el comprobante de B01 (el caso que hoy responde 503).
 
 ## 4. Dependencias entre tasks
 
@@ -149,7 +158,7 @@ F4 Pruebas y evidencia
 | --- | --- | --- |
 | R01 | F1 | T01 |
 | R02 | F1 | T02 |
-| R03 | F2 | T03 |
+| R03 | F2, F6 | T03, T13 |
 | R04 | F2 | T04 |
 | R05 | F2 | T05 |
 | R06 | F3, F5 | T06, T11 |
@@ -158,4 +167,4 @@ F4 Pruebas y evidencia
 
 ## 10. No ejecución
 
-Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada y desplegada (2026-11-30, revisión `caaa77f5-100-1`), T12 espera la prueba de cargas en Azure; 11 de 12 tasks**.
+Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks**.

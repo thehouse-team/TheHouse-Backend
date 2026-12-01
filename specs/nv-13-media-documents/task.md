@@ -4,15 +4,15 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `task.md` |
-| Versión | 1.1.1 |
-| Fecha | 2026-11-30 |
+| Versión | 1.1.2 |
+| Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
-| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada y desplegada (2026-11-30, revisión `caaa77f5-100-1`), T12 espera la prueba de cargas en Azure; 11 de 12 tasks** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato); 1.1.2: Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA» de D1–D4 y T13, corrección del reemplazo de documentos; mismas rutas, sin cambios de contrato) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
-| Spec | `spec.md` 1.1.1 |
-| Plan | `plan.md` 1.1.1 |
-| Tasks totales | 12 |
+| Spec | `spec.md` 1.1.2 |
+| Plan | `plan.md` 1.1.2 |
+| Tasks totales | 13 |
 | Tasks completadas | 11 |
 
 ## Reglas de esta lista
@@ -48,7 +48,11 @@
 ## F5 — Corrección 1.1.1
 
 - [x] **T11 · Cargas sin el límite global de 64 KiB** — Requisito: NV-13-R06 · Fase: F5 · Aceptación: Las 3 cargas multipart quedan fuera del límite global de 64 KiB y aplican el suyo (5 MB foto, 10 MB documento) después de la sesión; el resto de la API conserva 64 KiB; pruebas con archivos de tamaño real que fallan sin la corrección. · Evidencia: pruebas y `evidence.md`. · Depende de: T06.
-- [ ] **T12 · Despliegue y prueba real** — Requisito: NV-13-R07 · Fase: F5 · Aceptación: Desplegado por el CD; prueba HTTP real en Azure con una foto y un documento de más de 64 KiB; aviso a Mobile. · Evidencia: `evidence.md`. · Depende de: T11.
+- [ ] **T12 · Despliegue y prueba real** — Requisito: NV-13-R07 · Fase: F5 · Aceptación: Desplegado por el CD; prueba HTTP real en Azure con una foto y un documento de más de 64 KiB, incluido el reemplazo de un documento que ya existe; aviso a Mobile. · Evidencia: `evidence.md`. · Depende de: T11 y T13.
+
+## F6 — Corrección 1.1.2
+
+- [ ] **T13 · Reemplazo de documentos** — Requisito: NV-13-R03 · Fase: F6 · Aceptación: Reemplazar `ine` o `property_proof` responde 200 y conserva el `id`; queda un solo documento por edificio y `kind`; el revisor descarga el contenido nuevo; la cuota cuenta solo el nuevo; sin archivos huérfanos en GridFS cuando el guardado falla o cuando se reemplaza; dos cargas simultáneas no dejan dos documentos; el doble de pruebas aplica la regla del `_id` inmutable. · Evidencia: pruebas de integración y `evidence.md`. · Depende de: D1–D4 de la spec 1.1.2.
 
 ## Matriz task → requisito
 
@@ -66,6 +70,7 @@
 | T10 | R08 | F4 | COMPLETA |
 | T11 | R06 | F5 | COMPLETA |
 | T12 | R07 | F5 | ABIERTA |
+| T13 | R03 | F6 | ABIERTA |
 
 ## Cobertura requisito → task
 
@@ -73,7 +78,7 @@
 | --- | --- |
 | R01 | T01 |
 | R02 | T02 |
-| R03 | T03 |
+| R03 | T03, T13 |
 | R04 | T04 |
 | R05 | T05 |
 | R06 | T06, T11 |
@@ -85,12 +90,12 @@
 | Métrica | Valor |
 | --- | --- |
 | Requisitos | 8 |
-| Tasks | 12 |
-| Tasks abiertas | 1 |
+| Tasks | 13 |
+| Tasks abiertas | 2 |
 | Tasks completadas | 11 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada y desplegada (2026-11-30, revisión `caaa77f5-100-1`), T12 espera la prueba de cargas en Azure; 11 de 12 tasks** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.
