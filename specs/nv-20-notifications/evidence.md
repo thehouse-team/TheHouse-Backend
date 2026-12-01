@@ -8,7 +8,7 @@
 | Fecha | 2026-11-30 |
 | Autorización | 1.3.0: «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-27: T09–T12, con el §6.1 de 1.3.0 validado antes por Mobile. 1.2.0: «Ya lo validó, apruebo y EJECUTA NV-20» — Victor Manuel Jose Jose, 2026-11-18: tasks T01–T08 (M-BE-078), con el contrato §6.1 validado antes por Mobile. 1.1.0: «Apruebo y EJECUTA», 2026-11-12 (M-BE-071) |
 | Rama | 1.3.0: `feat/nv-20-avisos-1-3-0`. 1.2.0: `feat/nv-20-push-fcm` → PR #65, merge `7c24535`. 1.1.0: `feat/nv-20-notifications` (PR #46) |
-| Resultado | **1.3.0: T09–T11 PASS en local (1,401/1,401) y desplegadas; T12 fase 1 en Azure 15/15 PASS (4 de 6 avisos), fase `moderacion` pendiente.** **🟡 PASS WITH WARNINGS (1.2.0), 7/8** — CI 1027/1027, desplegado en `ca-thehouse-u2--c7c24535-60-2` con el secreto de Firebase, prueba HTTP real de dispositivos 14/14; T05 espera el push en un teléfono real. 1.1.0: ✅ PASS WITH WARNINGS (25/25 en Azure) |
+| Resultado | **1.3.0: T09–T11 PASS en local (1,401/1,401) y desplegadas; T12 fase 1 en Azure 15/15 PASS (4 de 6 avisos), fase `moderacion` pendiente.** **🟡 PASS WITH WARNINGS (1.2.0), 7/8** — CI 1027/1027, desplegado en `ca-thehouse-u2--c7c24535-60-2` con el secreto de Firebase, prueba HTTP real de dispositivos 14/14; T05 cerrada el 2026-12-01 con el push real en un teléfono (ver 1.2.0, T05). 1.1.0: ✅ PASS WITH WARNINGS (25/25 en Azure) |
 
 No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni `terraform.tfstate`.
 
@@ -78,7 +78,7 @@ Dato de prueba cambiado: la solicitud pendiente de student2 en B01 quedó acepta
 **Pendiente:**
 
 1. Fase `moderacion` (`review_hidden` y `report_resolved`): necesita «autorizo rol» para dar `admin` temporal a la cuenta revisora y, desde NV-27, el MFA de esa cuenta.
-2. Prueba conjunta con Mobile (bandeja y push). Con ella también se cierra T05.
+2. Prueba conjunta con Mobile de los avisos nuevos en la bandeja. El push real ya se probó (T05, 2026-12-01).
 
 ## 1.2.0 — Notificaciones push con Firebase Cloud Messaging
 
@@ -160,7 +160,7 @@ TESTS        CI de main (run 44457497605): 1027/1027 (unitarias 395, integració
 
 | # | Hallazgo | Severidad | Estado |
 | --- | --- | --- | --- |
-| H1 | El envío real a FCM todavía no se probó con un teléfono (T05) | Media | Abierto: prueba con Mobile (solicitud, mensaje y visita deben llegar como push) |
+| H1 | El envío real a FCM todavía no se probó con un teléfono (T05) | Media | **Cerrado el 2026-12-01:** Mobile probó el push en un teléfono conectado a la laptop de su responsable, con la app real contra producción. En Azure: registro del dispositivo (`PUT /users/me/devices/{installationId}` 201 y 200) y 2 envíos a `fcm.googleapis.com/v1/projects/…/messages:send`, los 2 exitosos (último a las 03:02 UTC), según la telemetría de Application Insights (con muestreo, así que puede haber más). Victor confirmó que la notificación llegó al teléfono |
 | H2 | ZAP falló una vez al iniciar en el runner de GitHub (puerto ocupado) | Baja | Reintento manual del job; si se repite, se ajusta el paso del workflow |
 | H3 | `HealthAndRateLimitTests.Slow_probe_has_bounded_readiness...` (NV-01) falló una vez en local con la máquina cargada (el cliente de la prueba espera 5 s); pasó en el CI y aislada | Baja | Observación; si se repite en el CI se amplía su tiempo |
 | H4 | Adaptador Mongo sin cobertura en CI | Baja | Aceptado: se verificó con la prueba real en Azure |
