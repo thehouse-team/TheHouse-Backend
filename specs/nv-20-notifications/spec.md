@@ -8,7 +8,7 @@
 | Fecha | 2026-11-17 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-18 («Apruebo y EJECUTA»: aprobación de 1.2.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T08; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-20-notifications/`; sin comandos en Production); 1.3.0: Victor Manuel Jose Jose — 2026-11-27 («Apruebo y EJECUTA» de T09–T12, después de la validación del §6.1 por el responsable de Mobile; mismas rutas, sin paquetes, colecciones ni índices nuevos) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.2.0: 7 de 8 tasks (2026-11-19), T05 espera la prueba del push en un teléfono real con Mobile; 1.3.0: T09–T11 desplegadas (2026-11-27, revisión `cd13b49a-99-1`), T12 con 4 de 6 avisos probados en Azure (15/15) y la fase `moderacion` pendiente; 10 de 12 tasks** |
+| Estado de ejecución | **✅ EJECUTADA — 12 de 12 tasks: 1.2.0 con push real en un teléfono (T05, 2026-12-01) y 1.3.0 desplegada (revisión `cd13b49a-99-1`) con los 6 avisos probados en Azure (15/15 y 5/5, T12)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | Requisito del curso §16 (notificaciones push de los procesos principales); RF-75 (bandeja) (`Requerimientos_TheHouse_v2`) |
 | No funcionales | RNF-01, RNF-02, RNF-09 |
@@ -281,9 +281,9 @@ Un plan gratuito, un crédito o una alerta de presupuesto no prueban por sí sol
 | Tasks | 12 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
-| Tasks completadas | 10 |
+| Tasks completadas | 12 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.2.0: 7 de 8 tasks (2026-11-19), T05 espera la prueba del push en un teléfono real con Mobile; 1.3.0: T09–T11 desplegadas (2026-11-27, revisión `cd13b49a-99-1`), T12 con 4 de 6 avisos probados en Azure (15/15) y la fase `moderacion` pendiente; 10 de 12 tasks** |
+| Estado de ejecución | **✅ EJECUTADA — 12 de 12 tasks: 1.2.0 con push real en un teléfono (T05, 2026-12-01) y 1.3.0 desplegada (revisión `cd13b49a-99-1`) con los 6 avisos probados en Azure (15/15 y 5/5, T12)** |
 
 ## 18. Aprobación pendiente
 
