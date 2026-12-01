@@ -8,12 +8,12 @@
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato); 1.1.2: Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA» de D1–D4 y T13, corrección del reemplazo de documentos; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 implementada (2026-12-01, 1,428/1,428 en local); T12 espera el despliegue y la prueba en Azure; 12 de 13 tasks** |
+| Estado de ejecución | **✅ EJECUTADA — 13 de 13 tasks: 1.1.0 (T01–T10, 2026-11-17), 1.1.1 (T11, revisión `caaa77f5-100-1`) y 1.1.2 (T13, revisión `c3b50190-106-1`); T12 con prueba real en Azure 5/5 (2026-12-01)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.1.2 |
 | Plan | `plan.md` 1.1.2 |
 | Tasks totales | 13 |
-| Tasks completadas | 12 |
+| Tasks completadas | 13 |
 
 ## Reglas de esta lista
 
@@ -48,7 +48,7 @@
 ## F5 — Corrección 1.1.1
 
 - [x] **T11 · Cargas sin el límite global de 64 KiB** — Requisito: NV-13-R06 · Fase: F5 · Aceptación: Las 3 cargas multipart quedan fuera del límite global de 64 KiB y aplican el suyo (5 MB foto, 10 MB documento) después de la sesión; el resto de la API conserva 64 KiB; pruebas con archivos de tamaño real que fallan sin la corrección. · Evidencia: pruebas y `evidence.md`. · Depende de: T06.
-- [ ] **T12 · Despliegue y prueba real** — Requisito: NV-13-R07 · Fase: F5 · Aceptación: Desplegado por el CD; prueba HTTP real en Azure con una foto y un documento de más de 64 KiB, incluido el reemplazo de un documento que ya existe; aviso a Mobile. · Evidencia: `evidence.md`. · Depende de: T11 y T13.
+- [x] **T12 · Despliegue y prueba real** — Requisito: NV-13-R07 · Fase: F5 · Aceptación: Desplegado por el CD; prueba HTTP real en Azure con una foto y un documento de más de 64 KiB, incluido el reemplazo de un documento que ya existe; aviso a Mobile. · Evidencia: `evidence.md`. · Depende de: T11 y T13.
 
 ## F6 — Corrección 1.1.2
 
@@ -69,7 +69,7 @@
 | T09 | R08 | F4 | COMPLETA |
 | T10 | R08 | F4 | COMPLETA |
 | T11 | R06 | F5 | COMPLETA |
-| T12 | R07 | F5 | ABIERTA |
+| T12 | R07 | F5 | COMPLETA |
 | T13 | R03 | F6 | COMPLETA |
 
 ## Cobertura requisito → task
@@ -91,11 +91,11 @@
 | --- | --- |
 | Requisitos | 8 |
 | Tasks | 13 |
-| Tasks abiertas | 1 |
-| Tasks completadas | 12 |
+| Tasks abiertas | 0 |
+| Tasks completadas | 13 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 implementada (2026-12-01, 1,428/1,428 en local); T12 espera el despliegue y la prueba en Azure; 12 de 13 tasks** |
+| Estado de ejecución | **✅ EJECUTADA — 13 de 13 tasks: 1.1.0 (T01–T10, 2026-11-17), 1.1.1 (T11, revisión `caaa77f5-100-1`) y 1.1.2 (T13, revisión `c3b50190-106-1`); T12 con prueba real en Azure 5/5 (2026-12-01)** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.
