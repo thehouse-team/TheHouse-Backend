@@ -907,7 +907,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 
 - **ID:** M-BE-098
 - **Decisión:** rotar por ahora solo la llave JWT y dejar las contraseñas de Atlas (`thehouse-backend`) y Upstash para después. Las dos cadenas ya se leen desde Key Vault (`mongodb-uri` y `redis-connection`), así que rotarlas no requiere código: se carga la cadena nueva en Key Vault y se crea una revisión.
-- **Estado:** APROBADO — Victor, 2026-11-30 («las quiero dejar por mientras así, después las cambiamos»).
+- **Estado:** APROBADO — Victor, 2026-11-30 («las quiero dejar por mientras así, después las cambiamos»). **Cerrado el 2026-12-01:** el responsable de Atlas y Upstash rotó las dos contraseñas y Victor las cargó en Key Vault con las fases `atlas` y `upstash`. El riesgo de M-BE-088 queda cerrado y NV-27 T05 completa.
 - **Fecha:** 2026-11-30.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** el riesgo de M-BE-088 sigue abierto hasta rotarlas; NV-27 T05 queda parcial. Regla operativa: no cambiar la contraseña en Atlas o Upstash sin cargar la cadena nueva en Key Vault en el mismo paso, porque la API falla en el siguiente reinicio.
@@ -934,7 +934,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 
 - **ID:** M-BE-101
 - **Decisión:** agregar un respaldo semanal de `thehouse_u2` con un usuario de Atlas de solo lectura, verificado antes de cifrar y cifrado con la llave pública de `age` (el CI no puede descifrar), y un escaneo ZAP activo con sesión de estudiante y arrendador solo en el entorno efímero del CD. Staff queda fuera del escaneo para no automatizar el MFA.
-- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06). D6 (repositorio público) decidido el mismo día: **opción A**, respaldo en el repositorio privado `thehouse-team/TheHouse-Backups`.
+- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06). D6 (repositorio público) decidido el mismo día: **opción A**, respaldo en el repositorio privado `thehouse-team/TheHouse-Backups`. Primer respaldo real el 2026-12-01 (40 colecciones, 1,956 documentos, conteos iguales al restaurar) y DAST con sesión en el CD (0 High); 4 de 6 tasks.
 - **Fecha:** 2026-12-01.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** `backup.yml` y `backup_verify.py` en el repositorio privado `TheHouse-Backups` (D6 = A), el job `verify-ephemeral` de `cd.yml`, scripts en `.github/scripts/` y `docs/seguridad/respaldos.md`. Victor crea el usuario de Atlas, las llaves y el secreto. Costo $0 y sin cambios en la API.

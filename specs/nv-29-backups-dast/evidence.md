@@ -8,7 +8,7 @@
 | Fecha | 2026-12-01 |
 | Autorización | «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-12-01: D1–D5 y T01–T06 (M-BE-101) |
 | Rama | `feat/nv-29-respaldos-dast` (spec en el PR #117) |
-| Resultado | **🟡 En curso**: T02–T04 implementadas y validadas localmente. T01 (Victor), la primera corrida del respaldo, los escaneos con sesión en el CD (T03), la restauración (T05) y el cierre (T06) quedan pendientes |
+| Resultado | **🟡 4 de 6 tasks**: T01 (preparación), T02 (primer respaldo real), T03 (DAST con sesión) y T04 (runbook). Faltan T05 (restauración real por Victor) y T06 (cierre) |
 
 No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni `terraform.tfstate`. Ningún secreto, cadena de conexión ni llave en los archivos.
 
@@ -60,12 +60,27 @@ Primer CD con NV-29: run [46592169773](https://github.com/thehouse-team/TheHouse
 
 `thehouse-team/TheHouse-Backups` creado por Victor (privado). Contenido inicial subido por el agente con su autorización (commit `c4c5c44` en `main`): `backup.yml`, `scripts/backup_verify.py` y `README.md`. GitHub lo registra como workflow activo «Respaldo semanal de MongoDB».
 
+## 2.3 Preparación y primer respaldo real (T01 y T02, 2026-12-01)
+
+**T01:** el responsable de Atlas creó el usuario `thehouse-backup` con rol `read` solo en `thehouse_u2`. Victor cargó su cadena en el secreto `MONGODB_BACKUP_URI` de `TheHouse-Backups` (17:55 UTC) y la llave pública de `age` en la variable `BACKUP_AGE_RECIPIENT` (formato válido, 62 caracteres). La llave privada quedó fuera de GitHub, bajo custodia de Victor.
+
+**Primera corrida (run 46709127073):** `mongodump` funcionó (7.9 MB) y también la restauración, pero la verificación falló: `mongodump` 100.20.1 escribe el namespace con `%#q` de Go (``done dumping `db.coleccion` (N documents)``) y la expresión regular no aceptaba las comillas invertidas. El job **falló cerrado**: no cifró, no subió nada y borró el archivo sin cifrar. Corregido en `TheHouse-Backups` PR #1 (`21c4c2c`), con el formato confirmado en el código fuente de mongo-tools 100.20.1.
+
+**Segunda corrida ([46709856165](https://github.com/thehouse-team/TheHouse-Backups/actions/runs/46709856165), `21c4c2c`):** ✅ en verde.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Repositorio | Privado (comprobado por el job) |
+| Herramientas | MongoDB Database Tools 100.20.1 y age v1.3.2, SHA-256 verificados |
+| `mongodump` | 5 s, 7,932,317 bytes comprimidos |
+| Restauración en `mongo:7.0.45` del job | 40 colecciones respaldadas y 40 restauradas |
+| Conteos | 1,956 documentos respaldados y 1,956 restaurados: **iguales en todas las colecciones** |
+| Cifrado | `thehouse_u2-20261201T180157Z.archive.gz.age`, 7,934,453 bytes |
+| SHA-256 del archivo cifrado | `a04be2fcfb05f9485d44c639e41b51e4ebb40b65e80dd86775bda5e887257aa4` |
+| Artifact | `mongo-backup-46709856165`, privado, vence el 2026-12-31 |
+| Archivo sin cifrar | Borrado con `shred`; no se subió |
+
 ## 3. Pendiente
 
-0. ~~D6~~ **Decidido: opción A** (2026-12-01). El respaldo se movió al repositorio privado `thehouse-team/TheHouse-Backups`; Victor lo crea y el agente sube el contenido inicial.
-1. **T01 (Victor):** usuario `thehouse-backup` (rol `read` en `thehouse_u2`), secreto `MONGODB_BACKUP_URI`, llaves `age` y variable `BACKUP_AGE_RECIPIENT` (ver `docs/seguridad/respaldos.md`).
-2. Merge de #115, #116, #117 y este PR.
-3. Primera corrida manual de `backup.yml` (conteos iguales y tamaño cifrado).
-4. Primer CD con los escaneos con sesión (alertas por riesgo).
-5. **T05 (Victor):** restauración real de la primera copia en una base de prueba.
-6. **T06:** cierre de esta evidencia.
+1. **T05 (Victor):** restaurar la copia `mongo-backup-46709856165` en una base local o de prueba, siguiendo `docs/seguridad/respaldos.md`, y comprobar 1,956 documentos. Con esto se mide el RTO real.
+2. **T06:** cerrar esta evidencia.

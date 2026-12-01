@@ -7,7 +7,7 @@
 | Versión | 1.0.0 |
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 4 de 6 tasks (2026-12-01): preparación, primer respaldo real verificado y cifrado, DAST con sesión (0 High) y runbook; faltan la restauración real (T05, Victor) y el cierre (T06)** |
 | Spec | `spec.md` 1.0.0 |
 | Tasks | `task.md` 1.0.0 |
 
@@ -54,4 +54,4 @@ Primero el respaldo, porque protege los datos y no toca el CD. Después el DAST 
 
 ## 6. No ejecución
 
-Este plan no autoriza workflows, secretos, usuarios de Atlas ni código. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas**.
+Este plan no autoriza workflows, secretos, usuarios de Atlas ni código. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.0.0: 4 de 6 tasks (2026-12-01): preparación, primer respaldo real verificado y cifrado, DAST con sesión (0 High) y runbook; faltan la restauración real (T05, Victor) y el cierre (T06)**.

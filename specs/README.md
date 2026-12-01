@@ -34,9 +34,9 @@ Orden de bloques del proyecto (M-BE-027 y regla del equipo): base (NV-01) → in
 | NV-24 | [Smart Match — explicaciones con TheHouse-GenAI](nv-24-smart-match-genai/spec.md) | **✅ APROBADA — 1.2.1** | **✅ COMPLETADA — 1.2.1: 11 de 11 (2026-11-25), PASS WITH WARNINGS; explicaciones redactadas por TheHouse-GenAI en producción (prueba real 5/5) con plantilla de respaldo; ver `evidence.md`** | 11/11 |
 | NV-25 | [Estadísticas del arrendador](nv-25-metrics-stats/spec.md) | **✅ APROBADA** | **✅ COMPLETA — 1.1.0 T01–T09 (2026-11-17): PASS WITH WARNINGS, ver `evidence.md`** | 9/9 |
 | NV-26 | [Script de la base de datos para la entrega](nv-26-database-script/spec.md) | **✅ APROBADA** | **✅ COMPLETA — 1.0.0 T01–T07 (2026-11-20): PASS, ver `evidence.md`** | 7/7 |
-| NV-27 | [Controles de seguridad de nivel fintech](nv-27-fintech-controls/spec.md) | **✅ APROBADA** | **🟡 EN EJECUCIÓN — 1.0.0: 8 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción y prueba real 9/9 en Azure; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098)** | 8/9 |
+| NV-27 | [Controles de seguridad de nivel fintech](nv-27-fintech-controls/spec.md) | **✅ APROBADA** | **✅ EJECUTADA — 9 de 9 tasks: código, Key Vault, bitácora y monitoreo en producción, prueba real 9/9 en Azure y rotación completa (JWT el 2026-11-30; Atlas y Upstash el 2026-12-01)** | 9/9 |
 | NV-28 | [Pruebas por endpoint y MCP del proyecto](nv-28-endpoint-tests-mcp/spec.md) | **✅ APROBADA** | **✅ EJECUTADA — 6 de 6 tasks (2026-12-01): 139 endpoints sin huecos de prueba, 1,456/1,456 en local y MCP de Microsoft Learn; ver `evidence.md`** | 6/6 |
-| NV-29 | [Respaldos cifrados y DAST con sesión](nv-29-backups-dast/spec.md) | **✅ APROBADA** | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** | 0/6 |
+| NV-29 | [Respaldos cifrados y DAST con sesión](nv-29-backups-dast/spec.md) | **✅ APROBADA** | **🟡 EN EJECUCIÓN — 1.0.0: 4 de 6 tasks (2026-12-01): preparación, primer respaldo real verificado y cifrado, DAST con sesión (0 High) y runbook; faltan la restauración real (T05, Victor) y el cierre (T06)** | 4/6 |
 
 ## 2. Cobertura de requerimientos funcionales
 
