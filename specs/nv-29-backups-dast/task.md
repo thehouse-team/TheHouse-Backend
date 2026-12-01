@@ -7,7 +7,7 @@
 | Versión | 1.0.0 |
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** |
 | Spec | `spec.md` 1.0.0 |
 | Plan | `plan.md` 1.0.0 |
 | Tasks totales | 6 |
@@ -54,4 +54,4 @@
 | Tasks abiertas | 6 |
 | Tasks completadas | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** |

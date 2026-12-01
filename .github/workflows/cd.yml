@@ -286,7 +286,7 @@ jobs:
       - resolve
       - publish
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # NV-29: dos escaneos ZAP con sesión de hasta 10 min cada uno
     permissions:
       contents: read
     services:
@@ -351,6 +351,23 @@ jobs:
           fi
           python3 .github/scripts/zap_gate.py zap/zap-api.json "ZAP API scan (entorno efímero)"
 
+      # NV-29 T03 (M-BE-101): el escaneo anterior va sin sesión y los
+      # endpoints autenticados le responden 401. Estos dos escaneos activos
+      # usan cuentas de estudiante y de arrendador creadas en esta API
+      # efímera (nunca en producción). Staff queda fuera (D4). Cada rol
+      # obtiene su token justo antes de su escaneo (el token dura 15 min).
+      - name: Sesión de estudiante para ZAP (NV-29)
+        run: python3 .github/scripts/ephemeral_session.py --base-url http://127.0.0.1:8080 --role student --out zap
+
+      - name: ZAP API scan con sesión de estudiante (NV-29)
+        run: bash .github/scripts/zap_session_scan.sh student
+
+      - name: Sesión de arrendador para ZAP (NV-29)
+        run: python3 .github/scripts/ephemeral_session.py --base-url http://127.0.0.1:8080 --role landlord --out zap
+
+      - name: ZAP API scan con sesión de arrendador (NV-29)
+        run: bash .github/scripts/zap_session_scan.sh landlord
+
       - name: Logs de la API ante fallo
         if: failure()
         run: bash .github/scripts/ephemeral_env.sh logs
@@ -368,6 +385,10 @@ jobs:
             smoke-ephemeral.md
             zap/zap-api.json
             zap/zap-api.html
+            zap/zap-api-student.json
+            zap/zap-api-student.html
+            zap/zap-api-landlord.json
+            zap/zap-api-landlord.html
           retention-days: 14
           if-no-files-found: warn
 

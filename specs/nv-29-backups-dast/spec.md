@@ -8,7 +8,7 @@
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06; rutas `.github/workflows/backup.yml`, `.github/workflows/cd.yml` (solo `verify-ephemeral`), `.github/scripts/`, `docs/seguridad/` y `specs/nv-29-backups-dast/`; T01 y T05 las hace Victor) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | Prompts de evaluación del backend, versión 2: «¿La seguridad del proyecto está al nivel de aplicaciones bancarias o fintech?» y «Enlista los controles de seguridad implementados (SAST, DAST, …) e indica cuáles faltan según OWASP». Pendientes de NV-27 §5 (fuera de alcance por costo: WAF, red privada, HSM) |
 | No funcionales | RNF-02 (seguridad), RNF-08 (disponibilidad y recuperación) |
@@ -64,6 +64,17 @@ La auditoría del 2026-12-01 dejó la seguridad en ~83% y señaló dos controles
 | D3 | Llaves de cifrado | Par `age` generado por Victor en su equipo; la pública como variable de repositorio y la privada en su gestor de contraseñas | Contraseña simétrica en un secreto de GitHub: el CI podría descifrar |
 | D4 | Alcance del DAST con sesión | Roles estudiante y arrendador; **sin staff**, para no tener que automatizar MFA ni dar privilegios a un escáner | Incluir staff: necesita automatizar el TOTP |
 | D5 | Gate del DAST con sesión | Una alerta **High** hace fallar el CD; Medium y Low quedan como advertencia en el reporte | Solo advertir: no sería un control real |
+| D6 | **Repositorio público** (hallazgo de la revisión del 2026-12-01) | El backend es público: cualquier usuario de GitHub puede descargar los artifacts. El workflow **falla antes del `mongodump`** mientras Victor no elija: **A.** repositorio privado `TheHouse-Backups` solo para el respaldo (recomendada, $0); **B.** aceptar el artifact cifrado en el repo público (variable `BACKUP_PUBLIC_ARTIFACT_ACCEPTED`); **C.** hacer privado el backend. **PENDIENTE de Victor** | Publicar sin decidir |
+
+### 4.1 Ajustes de la revisión del 2026-12-01
+
+La revisión del equipo detectó, y la implementación ya corrige:
+
+- El access token dura 15 minutos: cada rol obtiene su sesión **justo antes de su escaneo** y el escaneo activo dura como máximo 10 minutos.
+- Antes de escanear se comprueba que la sesión es efectiva (sin token 401, con token 200). Si no, el CD falla y nunca sigue como escaneo anónimo.
+- El encabezado `Authorization` solo se agrega a peticiones al origen efímero (`^http://127\.0\.0\.1:8080/`), y el OpenAPI del escaneo solo apunta a ese origen.
+- El job del respaldo imprime el SHA-256 del archivo cifrado.
+- El runbook documenta los límites de consistencia de `mongodump` sin `--oplog`, RPO (hasta 7 días), RTO objetivo (4 h, por medir) y el acceso de red de Atlas (`0.0.0.0/0`, M-BE-088).
 
 ## 5. Fuera de alcance
 
@@ -107,7 +118,7 @@ $0. GitHub Actions en un repositorio de la organización (minutos incluidos), ar
 | Tasks sin requisito | 0 |
 | Tasks completadas | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** |
 
 ## 10. Aprobación pendiente
 
