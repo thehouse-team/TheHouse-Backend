@@ -920,3 +920,12 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 - **Fecha:** 2026-12-01.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** `MongoMediaRepository.cs`, `MediaService` y `MediaTestDoubles.cs`, con pruebas de integración nuevas. Desbloquea T12 (prueba real en Azure) y el flujo de NV-21 en el que el revisor pide cambios y el arrendador vuelve a subir sus documentos.
+
+## M-BE-100 — NV-28: pruebas por endpoint y MCP de solo lectura
+
+- **ID:** M-BE-100
+- **Decisión:** completar los casos por endpoint que pide la evaluación (5 caminos exitosos y 22 casos negativos que faltan en su propia ruta), agregar un reporte reproducible «endpoint → pruebas» y configurar MCP de solo lectura: Microsoft Learn habilitado y MongoDB deshabilitado con `--readOnly`. No se agregan MCP de GitHub ni de Azure, porque darían escritura al agente.
+- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06).
+- **Fecha:** 2026-12-01.
+- **Aprobador:** Victor Manuel Jose Jose.
+- **Impacto:** solo pruebas, un script, `opencode.json`, `.mcp.json` y `docs/ia/`. Sin cambios en la API, sin paquetes NuGet y costo $0.
