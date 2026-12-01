@@ -1,6 +1,6 @@
 # Respaldos de MongoDB (NV-29 R01, R02 y R04)
 
-Atlas M0 no tiene respaldos automáticos. El workflow **«Respaldo semanal de MongoDB»** (`.github/workflows/backup.yml`) respalda `thehouse_u2` cada domingo a las 08:00 UTC y también se puede correr a mano. Decisión: M-BE-101.
+Atlas M0 no tiene respaldos automáticos. El workflow **«Respaldo semanal de MongoDB»** respalda `thehouse_u2` cada domingo a las 08:00 UTC y también se puede correr a mano. Vive en el repositorio **privado** `thehouse-team/TheHouse-Backups` (`.github/workflows/backup.yml` y `scripts/backup_verify.py`), no en el backend, que es público (decisión D6 = A). Decisión: M-BE-101.
 
 ## Cómo funciona
 
@@ -20,19 +20,21 @@ Las herramientas (MongoDB Database Tools 100.20.1 y age v1.3.2) se descargan del
 | **RTO** | Objetivo de 4 horas, sin medir todavía: se mide en la primera restauración real (NV-29 T05) |
 | **Retención** | 30 días (4 copias). GitHub Actions no es almacenamiento inmutable: alguien con permisos puede borrar los artifacts. Conviene que Victor guarde también una copia cifrada propia |
 | **Red** | Atlas acepta conexiones de cualquier IP (`0.0.0.0/0`, riesgo aceptado en M-BE-088). Por eso el runner de GitHub llega sin cambios; restringir la red de Atlas sin costo no es posible con runners de GitHub, porque sus IP cambian |
-| **Repositorio público** | Ver D6 abajo |
+| **Repositorio** | Privado (`TheHouse-Backups`); ver D6 abajo |
 
-## D6: el repositorio es público
+## D6: por qué el respaldo vive en un repositorio privado
 
-En un repositorio **público**, cualquier usuario de GitHub puede descargar los artifacts. El respaldo va cifrado con `age` (X25519 y ChaCha20-Poly1305) y solo se abre con la llave privada, pero seguiría siendo una copia de datos personales de producción publicada en internet. Por eso **el workflow falla antes del `mongodump`** si el repositorio es público, salvo que Victor elija una opción:
-
-| Opción | Cómo | Costo | Riesgo |
-| --- | --- | --- | --- |
-| **A. Repositorio privado para respaldos** (recomendada) | Crear `thehouse-team/TheHouse-Backups` privado con este mismo workflow, el script `backup_verify.py`, el secreto y la variable | $0 (minutos y 500 MB de almacenamiento del plan gratuito) | El más bajo: los artifacts solo los ven los miembros |
-| B. Aceptar el artifact cifrado en el repo público | Crear la variable `BACKUP_PUBLIC_ARTIFACT_ACCEPTED` = `true` | $0 | Cualquiera puede descargar el archivo cifrado; si la llave privada se filtra algún día, los respaldos guardados quedan expuestos |
-| C. Hacer privado el repositorio del backend | Cambiar la visibilidad en GitHub | $0 | Cambia lo que ven el profesor y el equipo; revisar antes la entrega |
+El backend es **público**: cualquier usuario de GitHub puede descargar sus artifacts. Aunque el respaldo va cifrado con `age`, publicar una copia de datos personales de producción no es aceptable. Victor eligió el **2026-12-01 la opción A**: un repositorio privado de la organización, `thehouse-team/TheHouse-Backups`, solo para el respaldo. Costo $0 (minutos y 500 MB de almacenamiento del plan gratuito). El workflow se detiene antes del `mongodump` si ese repositorio deja de ser privado.
 
 ## Preparación (una sola vez, la hace Victor)
+
+**0. Repositorio privado** (ya decidido en D6):
+
+```powershell
+gh repo create thehouse-team/TheHouse-Backups --private --description "Respaldos cifrados de TheHouse (NV-29)"
+```
+
+El contenido inicial (workflow, script y README) lo sube el agente con la autorización de Victor.
 
 **1. Usuario de solo lectura en Atlas**
 
@@ -44,7 +46,7 @@ Atlas → Database Access → Add New Database User:
 **2. Secreto en GitHub** (la cadena no se escribe en la terminal ni queda en el historial):
 
 ```powershell
-gh secret set MONGODB_BACKUP_URI --repo thehouse-team/TheHouse-Backend
+gh secret set MONGODB_BACKUP_URI --repo thehouse-team/TheHouse-Backups
 ```
 
 `gh` pide el valor sin mostrarlo. Pega la cadena `mongodb+srv://thehouse-backup:<contraseña>@<cluster>/` del usuario nuevo.
@@ -58,19 +60,17 @@ age-keygen -o thehouse-backup.agekey
 
 - La línea `Public key: age1…` es la **llave pública**. Cárgala en GitHub:
   ```powershell
-  gh variable set BACKUP_AGE_RECIPIENT --repo thehouse-team/TheHouse-Backend --body "age1…"
+  gh variable set BACKUP_AGE_RECIPIENT --repo thehouse-team/TheHouse-Backups --body "age1…"
   ```
 - El archivo `thehouse-backup.agekey` es la **llave privada**. Guárdalo en tu gestor de contraseñas y bórralo del disco. **Sin ella no se puede restaurar ningún respaldo.** No se sube a ningún lado.
 
-**4. Decidir D6** (si el repositorio sigue público).
-
-**5. Primera corrida:** GitHub → Actions → «Respaldo semanal de MongoDB» → Run workflow (rama `main`).
+**4. Primera corrida:** GitHub → `TheHouse-Backups` → Actions → «Respaldo semanal de MongoDB» → Run workflow (rama `main`).
 
 ## Restaurar un respaldo
 
 Nunca restaurar sobre producción sin autorización: primero en una base local o de prueba.
 
-1. Descarga el artifact `mongo-backup-<run>` de la corrida (GitHub → Actions → la corrida → Artifacts), descomprime el `.zip` y compara su SHA-256 con el que imprimió el job:
+1. Descarga el artifact `mongo-backup-<run>` de la corrida (GitHub → `TheHouse-Backups` → Actions → la corrida → Artifacts), descomprime el `.zip` y compara su SHA-256 con el que imprimió el job:
    ```powershell
    (Get-FileHash thehouse_u2-<fecha>.archive.gz.age -Algorithm SHA256).Hash
    ```
