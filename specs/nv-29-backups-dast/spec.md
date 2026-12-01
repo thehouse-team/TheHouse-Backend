@@ -8,7 +8,7 @@
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06; rutas `.github/workflows/backup.yml`, `.github/workflows/cd.yml` (solo `verify-ephemeral`), `.github/scripts/`, `docs/seguridad/` y `specs/nv-29-backups-dast/`; T01 y T05 las hace Victor) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 4 de 6 tasks (2026-12-01): preparación, primer respaldo real verificado y cifrado, DAST con sesión (0 High) y runbook; faltan la restauración real (T05, Victor) y el cierre (T06)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | Prompts de evaluación del backend, versión 2: «¿La seguridad del proyecto está al nivel de aplicaciones bancarias o fintech?» y «Enlista los controles de seguridad implementados (SAST, DAST, …) e indica cuáles faltan según OWASP». Pendientes de NV-27 §5 (fuera de alcance por costo: WAF, red privada, HSM) |
 | No funcionales | RNF-02 (seguridad), RNF-08 (disponibilidad y recuperación) |
@@ -116,9 +116,9 @@ $0. GitHub Actions en un repositorio de la organización (minutos incluidos), ar
 | Tasks | 6 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
-| Tasks completadas | 0 |
+| Tasks completadas | 4 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: T02–T04 implementadas (2026-12-01); T01 (usuario de Atlas, llaves y secreto) la hace Victor; T05 y T06 después de la primera corrida; 0 de 6 tasks cerradas** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 4 de 6 tasks (2026-12-01): preparación, primer respaldo real verificado y cifrado, DAST con sesión (0 High) y runbook; faltan la restauración real (T05, Victor) y el cierre (T06)** |
 
 ## 10. Aprobación pendiente
 

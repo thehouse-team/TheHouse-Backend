@@ -25,4 +25,5 @@ Procedimiento para rotar las credenciales del backend sin cortar el servicio. Lo
 | Fecha | Secreto | Motivo | Quién | Verificación |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 | `jwt-signing-key` | Rotación inicial de NV-27 (D5) | Victor | `kid` nuevo, traslape con `jwt-previous-signing-key`, revisión `0000023` y `/health/ready` 200; la llave anterior se retiró el 2026-12-01 a las 02:07 UTC (`jwt-fin`) |
-| — | `mongodb-uri`, `redis-connection` | Diferidas por decisión de Victor (M-BE-098) | — | Ya se leen desde Key Vault; se rotan con las fases `atlas` y `upstash` |
+| 2026-12-01 | `mongodb-uri` (usuario `thehouse-backend`) | Contraseña expuesta en una conversación (M-BE-088, M-BE-098) | Responsable de Atlas + Victor | Versión nueva en Key Vault a las 17:30 UTC, fase `atlas`, reinicio y `/health/ready` 200 |
+| 2026-12-01 | `redis-connection` | Rotación inicial de NV-27 (D5) | Responsable de Upstash + Victor | Versión nueva en Key Vault a las 17:37 UTC, fase `upstash`, reinicio y `/health/ready` 200 |

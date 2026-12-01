@@ -8,7 +8,7 @@
 | Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 8 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción y prueba real 9/9 en Azure; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098)** |
+| Estado de ejecución | **✅ EJECUTADA — 9 de 9 tasks: código, Key Vault, bitácora y monitoreo en producción, prueba real 9/9 en Azure y rotación completa (JWT el 2026-11-30; Atlas y Upstash el 2026-12-01)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.0.0-borrador |
 | Plan | `plan.md` 1.0.0-borrador |
@@ -32,7 +32,7 @@
 ## F2 — Llaves y credenciales
 
 - [x] **T04 · Key Vault** — Requisito: NV-27-R03 · Fase: F2 · Aceptación: Terraform con Key Vault Standard (RBAC, soft delete, purge protection) y rol `Key Vault Secrets User` para la identidad de la app, aplicado con «OK PARA APPLY»; Victor carga los 7 valores; la Container App usa referencias `keyvaultref:` y arranca con `/health/ready` 200; ningún valor en el repositorio ni en el estado de Terraform. · Evidencia: plan, apply y verificación. · Depende de: D4.
-- [ ] **T05 · Rotación de credenciales** — Requisito: NV-27-R04 · Fase: F2 · Aceptación: JWT con `kid`, validación con la llave actual y la anterior durante 2 horas; rotación de la contraseña de Atlas, del token de Upstash y de la llave JWT; la credencial anterior queda rechazada; `docs/seguridad/rotacion-credenciales.md` con procedimiento y registro; M-BE-088 actualizado. · Evidencia: verificación en Azure. · Depende de: T04, D5.
+- [x] **T05 · Rotación de credenciales** — Requisito: NV-27-R04 · Fase: F2 · Aceptación: JWT con `kid`, validación con la llave actual y la anterior durante 2 horas; rotación de la contraseña de Atlas, del token de Upstash y de la llave JWT; la credencial anterior queda rechazada; `docs/seguridad/rotacion-credenciales.md` con procedimiento y registro; M-BE-088 actualizado. · Evidencia: verificación en Azure. · Depende de: T04, D5.
 
 ## F3 — Auditoría y monitoreo
 
@@ -52,7 +52,7 @@
 | T02 | R01 | F1 | COMPLETA |
 | T03 | R02 | F1 | COMPLETA |
 | T04 | R03 | F2 | COMPLETA |
-| T05 | R04 | F2 | PARCIAL (JWT rotada; Atlas y Upstash diferidos, M-BE-098) |
+| T05 | R04 | F2 | COMPLETA |
 | T06 | R05 | F3 | COMPLETA |
 | T07 | R06 | F3 | COMPLETA |
 | T08 | R07 | F4 | COMPLETA |
@@ -81,6 +81,6 @@
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 8 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción y prueba real 9/9 en Azure; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098)** |
+| Estado de ejecución | **✅ EJECUTADA — 9 de 9 tasks: código, Key Vault, bitácora y monitoreo en producción, prueba real 9/9 en Azure y rotación completa (JWT el 2026-11-30; Atlas y Upstash el 2026-12-01)** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

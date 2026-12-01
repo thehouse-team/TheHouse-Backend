@@ -8,7 +8,7 @@
 | Fecha | 2026-11-30 |
 | Autorización | «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-30: NV-27 1.0.0 con D1–D7 (M-BE-096) y T01–T09 |
 | Rama | `feat/nv-27-controles-fintech` (spec en el PR #109) |
-| Resultado | **🟡 8 de 9 tasks**: T01–T04 y T06–T09 en producción, con prueba real 9/9 en Azure (§4). T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098) |
+| Resultado | **✅ 9 de 9 tasks**: T01–T09 en producción, con prueba real 9/9 en Azure (§4) y rotación completa de la llave JWT, Atlas y Upstash (§4, rotación) |
 | Despliegue | `d67fe0d` (merge de #110), CD [46524528613](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46524528613), aprobado por Victor el 2026-11-30 |
 
 ## 1. Cambios por capa
@@ -91,11 +91,15 @@ Resultado: **9/9 PASS**, con la llave JWT rotada y 2 réplicas.
 | Credencial | Estado |
 | --- | --- |
 | Llave JWT | ✅ Rotada con traslape (23:29 UTC) y cerrada con la fase `jwt-fin` el 2026-12-01 a las 02:07 UTC: sin `JWT_PREVIOUS_SIGNING_KEY`, sin el secreto en la Container App y la llave anterior deshabilitada en Key Vault. Verificado por metadatos; `/health/ready` 200 |
-| Contraseña de Atlas (`thehouse-backend`) | ⏸ Diferida por decisión de Victor (M-BE-098). `mongodb-uri` ya está en Key Vault (1 versión) y se rota con la fase `atlas` |
-| Contraseña de Upstash | ⏸ Diferida (M-BE-098). `redis-connection` ya está en Key Vault (1 versión) y se rota con la fase `upstash` |
+| Contraseña de Atlas (`thehouse-backend`) | ✅ Rotada el 2026-12-01: el responsable de Atlas cambió la contraseña y Victor la cargó en el mismo momento con la fase `atlas` (versión nueva de `mongodb-uri` a las 17:30 UTC, reinicio y `/health/ready` 200). La cadena se compartió por un canal de un solo uso, nunca por chat |
+| Contraseña de Upstash | ✅ Rotada el 2026-12-01 con la fase `upstash` (versión nueva de `redis-connection` a las 17:37 UTC, reinicio y `/health/ready` 200) |
 
 **Regla operativa:** la contraseña de Atlas o de Upstash no se cambia en su consola sin cargar la cadena nueva en Key Vault en el mismo paso. Si no, la API sigue viva solo mientras duren sus conexiones abiertas y falla en el siguiente reinicio o revisión.
 
-## 5. Pendiente
+## 5. Cierre
 
-1. Rotar Atlas y Upstash cuando Victor lo decida (M-BE-098) y registrarlo en `docs/seguridad/rotacion-credenciales.md`.
+Verificación del 2026-12-01 a las 17:56 UTC, sin leer valores: `mongodb-uri` y `redis-connection` con 2 versiones cada una (la nueva de ese día); revisión `ca-thehouse-u2--c5ee00d1-111-2` sana con 2 réplicas; `/health/ready`, `/api/v1/universities` y `/api/v1/rooms/search` en 200. Con la rotación de Atlas se cierra el riesgo de M-BE-088 (contraseña expuesta en una conversación).
+
+**Resultado: ✅ NV-27 9 de 9 tasks.**
+
+**Seguimiento opcional (higiene):** las versiones anteriores de `mongodb-uri` y `redis-connection` siguen habilitadas en Key Vault. Ya no sirven porque Atlas y Upstash rechazan esas contraseñas, pero se pueden deshabilitar con `az keyvault secret set-attributes --enabled false` en la versión vieja.
