@@ -925,7 +925,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 
 - **ID:** M-BE-100
 - **Decisión:** completar los casos por endpoint que pide la evaluación (5 caminos exitosos y 22 casos negativos que faltan en su propia ruta), agregar un reporte reproducible «endpoint → pruebas» y configurar MCP de solo lectura: Microsoft Learn habilitado y MongoDB deshabilitado con `--readOnly`. No se agregan MCP de GitHub ni de Azure, porque darían escritura al agente.
-- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06).
+- **Estado:** EJECUTADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06). 139 endpoints sin huecos de prueba (reporte con 0 huecos), 1,456/1,456 en local y consulta real al MCP de Microsoft Learn.
 - **Fecha:** 2026-12-01.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** solo pruebas, un script, `opencode.json`, `.mcp.json` y `docs/ia/`. Sin cambios en la API, sin paquetes NuGet y costo $0.
