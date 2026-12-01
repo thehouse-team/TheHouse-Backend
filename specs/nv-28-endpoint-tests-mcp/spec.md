@@ -4,20 +4,20 @@
 | --- | --- |
 | ID | NV-28 |
 | Documento | `spec.md` |
-| Versión | 1.0.0-borrador |
+| Versión | 1.0.0 |
 | Fecha | 2026-12-01 |
-| Estado documental | **🟡 BORRADOR — en revisión** |
-| Aprobación humana | Pendiente: «Apruebo y EJECUTA» de Victor Manuel Jose Jose con D1–D5 y T01–T06 |
-| Estado de ejecución | **⛔ NO EJECUTAR — 0 de 6 tasks** |
+| Estado documental | **✅ APROBADA** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06; rutas `TheHouse.IntegrationTests/`, `scripts/tests/`, `opencode.json`, `.mcp.json`, `docs/ia/` y `specs/nv-28-endpoint-tests-mcp/`; sin paquetes NuGet) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | Prompts de evaluación del backend, versión 2 (18 de noviembre de 2026): «¿En qué endpoints no se implementaron pruebas unitarias, de seguridad o de integración?» y «¿Qué MCP se ocupan en el proyecto?» |
 | No funcionales | RNF-09 (calidad), RNF-02 (seguridad) |
-| Plan | `plan.md` 1.0.0-borrador |
-| Tasks | `task.md` 1.0.0-borrador |
+| Plan | `plan.md` 1.0.0 |
+| Tasks | `task.md` 1.0.0 |
 | Módulo | Pruebas y herramientas de desarrollo (sin cambios en la API) |
 | Precondición | NV-01 a NV-27 en `main` |
 
-Spec en borrador. No autoriza código, paquetes, workflows ni cambios en Azure hasta «Apruebo y EJECUTA».
+Spec aprobada y autorizada («Apruebo y EJECUTA», 2026-12-01) para T01–T06 en las rutas de la §9.
 
 ## 1. Contexto
 
@@ -124,8 +124,8 @@ $0. Microsoft Learn MCP no cobra; el MCP de MongoDB corre local; no hay recursos
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Tasks completadas | 0 |
-| Estado documental | **🟡 BORRADOR — en revisión** |
-| Estado de ejecución | **⛔ NO EJECUTAR — 0 de 6 tasks** |
+| Estado documental | **✅ APROBADA** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
 
 ## 9. Aprobación pendiente
 

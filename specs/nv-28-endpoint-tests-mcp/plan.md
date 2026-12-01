@@ -4,12 +4,12 @@
 | --- | --- |
 | ID | NV-28 |
 | Documento | `plan.md` |
-| Versión | 1.0.0-borrador |
+| Versión | 1.0.0 |
 | Fecha | 2026-12-01 |
-| Estado documental | **🟡 BORRADOR — en revisión** |
-| Estado de ejecución | **⛔ NO EJECUTAR — 0 de 6 tasks** |
-| Spec | `spec.md` 1.0.0-borrador |
-| Tasks | `task.md` 1.0.0-borrador |
+| Estado documental | **✅ APROBADA** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Spec | `spec.md` 1.0.0 |
+| Tasks | `task.md` 1.0.0 |
 
 ## 1. Enfoque
 
@@ -53,4 +53,4 @@ Primero los casos que faltan, en un archivo de pruebas nuevo por grupo para no t
 
 ## 6. No ejecución
 
-Este plan no autoriza código, paquetes, workflows ni cambios en Azure. Estado de ejecución: **⛔ NO EJECUTAR — 0 de 6 tasks**.
+Este plan no autoriza código, paquetes, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)**.

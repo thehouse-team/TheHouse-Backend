@@ -925,7 +925,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 
 - **ID:** M-BE-100
 - **Decisión:** completar los casos por endpoint que pide la evaluación (5 caminos exitosos y 22 casos negativos que faltan en su propia ruta), agregar un reporte reproducible «endpoint → pruebas» y configurar MCP de solo lectura: Microsoft Learn habilitado y MongoDB deshabilitado con `--readOnly`. No se agregan MCP de GitHub ni de Azure, porque darían escritura al agente.
-- **Estado:** PROPUESTO — spec NV-28 1.0.0-borrador (D1–D5, T01–T06) en revisión; requiere «Apruebo y EJECUTA».
+- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06).
 - **Fecha:** 2026-12-01.
-- **Aprobador:** pendiente (Victor Manuel Jose Jose).
+- **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** solo pruebas, un script, `opencode.json`, `.mcp.json` y `docs/ia/`. Sin cambios en la API, sin paquetes NuGet y costo $0.
