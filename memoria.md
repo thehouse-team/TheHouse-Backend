@@ -812,7 +812,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 - **Estado:** EJECUTADO — Victor, 2026-11-25 («Autorizo cambiar Mongo»); verificación 7/7.
 - **Fecha:** 2026-11-25.
 - **Aprobador:** Victor Manuel Jose Jose.
-- **Impacto:** sin cambios de código. Riesgo aceptado por Victor (2026-11-25): no se rotan la contraseña de `thehouse-backend` (quedó escrita en una conversación) ni la del administrador anterior, porque el proyecto de Atlas se eliminará después de la entrega.
+- **Impacto:** sin cambios de código. Riesgo aceptado por Victor (2026-11-25): no se rotan la contraseña de `thehouse-backend` (quedó escrita en una conversación) ni la del administrador anterior, porque el proyecto de Atlas se eliminará después de la entrega. NV-27 (M-BE-096) reemplaza este riesgo, pero la rotación de Atlas y Upstash quedó diferida (M-BE-098).
 
 ## M-BE-089 — NV-09 T16: performance con k6 en lugar de NBomber
 
@@ -872,7 +872,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 
 - **ID:** M-BE-095
 - **Decisión:** `RequestBodyLimitMiddleware` (64 KiB, antes del ruteo) deja pasar solo las 3 cargas multipart de NV-13, que aplican su propio límite (5 MB por foto, 10 MB por documento) en `MediaEndpoint` después de la sesión y del rate limit. El resto de la API y el límite de Kestrel siguen en 64 KiB. Corrige el 413 que recibía Mobile con una foto de 243,964 bytes y con los documentos.
-- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»). T11 implementada; T12 (despliegue y prueba real) pendiente.
+- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»). T11 implementada y desplegada el mismo día (CD `46472801676`, revisión `caaa77f5-100-1`); T12 espera la prueba de cargas en Azure.
 - **Fecha:** 2026-11-30.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** `MediaEndpoint.cs` y `RequestBodyLimitMiddleware.cs`; 10 casos de prueba nuevos. Sin cambios de contrato, endpoints, paquetes ni costo.
@@ -889,7 +889,25 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
   - D6: monitoreo diario en GitHub Actions con rol `Log Analytics Reader`.
   - D7: bitácora encadenada con SHA-256.
   Quedan fuera, por costo o porque requieren auditoría externa: WAF, HSM dedicado, red privada para la base de datos y certificaciones PCI DSS o SOC 2.
-- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»: D1–D7 y T01–T09).
+- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»: D1–D7 y T01–T09). Ejecutado en Azure el mismo día: Key Vault e identidad de monitoreo («OK PARA APPLY» dos veces y «Autorizo registrarlo» para `Microsoft.KeyVault`), llave del MFA cargada antes del CD, CD aprobado, los secretos de la app como referencias a Key Vault, llave JWT rotada y primera corrida del monitoreo. Prueba real 9/9 (T09) el 2026-12-01; 8 de 9 tasks, ver `specs/nv-27-fintech-controls/evidence.md` §4.
 - **Fecha:** 2026-11-30.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** colección `user_mfa`, campos nuevos en `audit_events`, Key Vault en Terraform, workflow `security-monitor.yml` y `docs/seguridad/`. Sin paquetes nuevos.
+
+## M-BE-097 — NV-03: dos réplicas del 2026-11-27 al 2026-12-04 (riesgo de costo aceptado)
+
+- **ID:** M-BE-097
+- **Decisión:** abrir las dos réplicas el 2026-11-27 a las 21:19 UTC para el avance del proyecto (`min_replicas` 0 → 2 con `-var`, sin tocar `terraform.tfvars`, como en M-BE-093) y dejarlas abiertas hasta que termine la evaluación del 4 de diciembre, en lugar de regresarlas y reabrirlas el 2. Reemplaza la reapertura del 2 de diciembre de M-BE-093.
+- **Estado:** EJECUTADO — Victor, 2026-11-27 («OK PARA APPLY»: 0 added, 1 changed, 0 destroyed; revisión `0000021` sana con 2 réplicas) y 2026-11-30 («Dejarlas hasta el 4»). El regreso a 0–2 necesita un plan nuevo, porque habrá despliegues en medio, y su propio «OK PARA APPLY».
+- **Fecha:** 2026-11-30.
+- **Aprobador:** Victor Manuel Jose Jose.
+- **Impacto:** riesgo aceptado contra COST-001. Noviembre cierra con ~205 horas-réplica contra una concesión de ~200 (excedente estimado de $0.15–0.40 USD), y del 1 al 4 de diciembre se usa casi toda la concesión de diciembre. Los despliegues de NV-13 1.1.1 y NV-27 y la prueba de NV-20 1.3.0 corrieron con dos réplicas.
+
+## M-BE-098 — NV-27 T05: rotación de Atlas y Upstash diferida
+
+- **ID:** M-BE-098
+- **Decisión:** rotar por ahora solo la llave JWT y dejar las contraseñas de Atlas (`thehouse-backend`) y Upstash para después. Las dos cadenas ya se leen desde Key Vault (`mongodb-uri` y `redis-connection`), así que rotarlas no requiere código: se carga la cadena nueva en Key Vault y se crea una revisión.
+- **Estado:** APROBADO — Victor, 2026-11-30 («las quiero dejar por mientras así, después las cambiamos»).
+- **Fecha:** 2026-11-30.
+- **Aprobador:** Victor Manuel Jose Jose.
+- **Impacto:** el riesgo de M-BE-088 sigue abierto hasta rotarlas; NV-27 T05 queda parcial. Regla operativa: no cambiar la contraseña en Atlas o Upstash sin cargar la cadena nueva en Key Vault en el mismo paso, porque la API falla en el siguiente reinicio.
