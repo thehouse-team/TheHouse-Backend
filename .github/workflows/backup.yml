@@ -1,0 +1,138 @@
+# NV-29 T02 (M-BE-101): respaldo semanal de thehouse_u2 en MongoDB Atlas.
+#
+# - Usuario de Atlas de solo lectura en el secreto MONGODB_BACKUP_URI (D2).
+# - El respaldo se restaura en un MongoDB del job y se comparan los conteos
+#   por colección ANTES de cifrarlo; si no coinciden, no se sube nada.
+# - Se cifra con la llave PÚBLICA de age (variable BACKUP_AGE_RECIPIENT, D3):
+#   el CI no tiene la llave privada y no puede descifrar.
+# - Solo se sube el archivo cifrado (30 días, D1). El log solo muestra
+#   totales, tamaño y duración: nunca la URI, nombres ni documentos.
+name: Respaldo semanal de MongoDB
+
+on:
+  schedule:
+    - cron: "0 8 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mongo-backup
+  cancel-in-progress: false
+
+env:
+  DATABASE: thehouse_u2
+  TOOLS_VERSION: "100.20.1"
+  TOOLS_SHA256: "20f43dcaa37f5a4841ac5a91da685a488a5ebbd81113c018e25a6b544cc350ea"
+  AGE_VERSION: "v1.3.2"
+  AGE_SHA256: "cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10"
+
+jobs:
+  backup:
+    name: backup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      mongo:
+        # Mismo MongoDB efímero que el CD (7.0, ver cd.yml). Solo vive
+        # durante el job y sirve para comprobar que el respaldo se restaura.
+        image: mongo:7.0.45
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - name: Checkout de scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Comprobar configuración
+        shell: bash
+        env:
+          BACKUP_URI: ${{ secrets.MONGODB_BACKUP_URI }}
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BACKUP_URI" ]; then
+            echo "::error::Falta el secreto MONGODB_BACKUP_URI (NV-29 T01)."
+            exit 1
+          fi
+          if ! [[ "$RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]]; then
+            echo "::error::La variable BACKUP_AGE_RECIPIENT no es una llave pública de age (NV-29 T01)."
+            exit 1
+          fi
+
+      - name: Herramientas con versión fija y SHA-256 verificado
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          curl -fsSL -o tools.tgz "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2404-x86_64-${TOOLS_VERSION}.tgz"
+          echo "${TOOLS_SHA256}  tools.tgz" | sha256sum -c -
+          curl -fsSL -o age.tgz "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  age.tgz" | sha256sum -c -
+          tar -xzf tools.tgz
+          tar -xzf age.tgz
+          echo "$RUNNER_TEMP/tools/mongodb-database-tools-ubuntu2404-x86_64-${TOOLS_VERSION}/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/tools/age" >> "$GITHUB_PATH"
+
+      - name: mongodump (solo lectura)
+        shell: bash
+        env:
+          BACKUP_URI: ${{ secrets.MONGODB_BACKUP_URI }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/backup"
+          start=$(date +%s)
+          if ! mongodump --uri "$BACKUP_URI" --db "$DATABASE" --gzip \
+              --archive="$RUNNER_TEMP/backup/dump.archive.gz" 2> "$RUNNER_TEMP/backup/dump.log"; then
+            echo "::error::mongodump falló. El log no se imprime porque puede contener nombres; revisa la conexión y los permisos del usuario de solo lectura."
+            exit 1
+          fi
+          echo "mongodump: $(( $(date +%s) - start )) s, $(stat -c %s "$RUNNER_TEMP/backup/dump.archive.gz") bytes comprimidos."
+
+      - name: Restaurar en el MongoDB del job y comparar conteos
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! mongorestore --uri "mongodb://127.0.0.1:27017" --gzip --nsInclude "${DATABASE}.*" \
+              --archive="$RUNNER_TEMP/backup/dump.archive.gz" 2> "$RUNNER_TEMP/backup/restore.log"; then
+            echo "::error::mongorestore falló: el respaldo no se puede restaurar y no se sube."
+            exit 1
+          fi
+          python3 .github/scripts/backup_verify.py "$RUNNER_TEMP/backup/dump.log" "${{ job.services.mongo.id }}" "$DATABASE"
+
+      - name: Cifrar con la llave pública
+        shell: bash
+        env:
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p out
+          name="thehouse_u2-$(date -u +%Y%m%dT%H%M%SZ).archive.gz.age"
+          age -r "$RECIPIENT" -o "out/$name" "$RUNNER_TEMP/backup/dump.archive.gz"
+          echo "Cifrado: $name, $(stat -c %s "out/$name") bytes."
+
+      - name: Borrar el respaldo sin cifrar
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "$RUNNER_TEMP/backup" ]; then
+            find "$RUNNER_TEMP/backup" -type f -exec shred -u {} +
+            rm -rf "$RUNNER_TEMP/backup"
+          fi
+
+      - name: Subir el respaldo cifrado
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mongo-backup-${{ github.run_id }}
+          path: out/*.age
+          retention-days: 30
+          if-no-files-found: error
