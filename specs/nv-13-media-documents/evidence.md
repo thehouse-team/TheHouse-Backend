@@ -49,9 +49,27 @@ Autorización: «Apruebo y EJECUTA» de Victor, 2026-12-01: D1–D4 y T13 (M-BE-
 - Un fallo de MongoDB sigue respondiendo 503 (fallo cerrado), ahora sin dejar el archivo huérfano.
 - Los archivos huérfanos de los intentos anteriores (unos cientos de KB) no se limpian en esta versión.
 
-### Pendiente (T12)
+### Despliegue y prueba real (T12, 2026-12-01)
 
-Despliegue por el CD y prueba real con el script local de operación: foto de más de 64 KiB, **reemplazo del comprobante de B01** (200, mismo `id`, un solo comprobante) y foto de más de 5 MB rechazada. Después, aviso a Mobile.
+| Paso | Resultado |
+| --- | --- |
+| Merge | #113 → `3b50190` |
+| CD | [46564155009](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46564155009), aprobado por Victor; publish, verify, deploy y DAST en verde |
+| Revisión | `ca-thehouse-u2--c3b50190-106-1` con 2 réplicas, `/health/ready` 200 |
+
+Prueba HTTP real en Azure con la cuenta landlord1 de los datos de prueba (script local de operación; solo imprime códigos y tamaños):
+
+| # | Comprobación | Resultado |
+| --- | --- | --- |
+| 1 | Foto de cuarto de 307,678 bytes (más de 64 KiB) | ✅ 201 |
+| 2 | Comprobante PDF de 307,253 bytes que **reemplaza** al existente en B01 (antes 503) | ✅ 200 |
+| 2b | El reemplazo conserva el `id` y queda un solo comprobante con el tamaño nuevo | ✅ |
+| 3 | Foto de más de 5 MB | ✅ 413 |
+| — | Limpieza: la foto de prueba se borra | ✅ 204 |
+
+Resultado: **5/5 PASS**. Una corrida anterior dio 409 `photos_limit` en la foto porque el cuarto tenía la foto de una corrida cortada; el script ahora lee las fotos en la lista de cuartos del edificio y las limpia antes y después. Mobile ya fue avisado (reemplazo de documentos y fotos HEIC → JPEG).
+
+**Resultado de NV-13: ✅ 13 de 13 tasks.**
 
 ## 1.1.1 — Corrección del límite de 64 KiB en las cargas (T11)
 

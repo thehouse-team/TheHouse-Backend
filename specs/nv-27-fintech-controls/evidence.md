@@ -90,7 +90,7 @@ Resultado: **9/9 PASS**, con la llave JWT rotada y 2 réplicas.
 
 | Credencial | Estado |
 | --- | --- |
-| Llave JWT | ✅ Rotada con traslape. Falta la fase `jwt-fin` (≥ 2 h después): quitar `JWT_PREVIOUS_SIGNING_KEY`, quitar el secreto de la Container App y deshabilitar la llave anterior en Key Vault |
+| Llave JWT | ✅ Rotada con traslape (23:29 UTC) y cerrada con la fase `jwt-fin` el 2026-12-01 a las 02:07 UTC: sin `JWT_PREVIOUS_SIGNING_KEY`, sin el secreto en la Container App y la llave anterior deshabilitada en Key Vault. Verificado por metadatos; `/health/ready` 200 |
 | Contraseña de Atlas (`thehouse-backend`) | ⏸ Diferida por decisión de Victor (M-BE-098). `mongodb-uri` ya está en Key Vault (1 versión) y se rota con la fase `atlas` |
 | Contraseña de Upstash | ⏸ Diferida (M-BE-098). `redis-connection` ya está en Key Vault (1 versión) y se rota con la fase `upstash` |
 
@@ -98,5 +98,4 @@ Resultado: **9/9 PASS**, con la llave JWT rotada y 2 réplicas.
 
 ## 5. Pendiente
 
-1. Fase `jwt-fin` de la llave JWT.
-2. Rotar Atlas y Upstash cuando Victor lo decida (M-BE-098) y registrarlo en `docs/seguridad/rotacion-credenciales.md`.
+1. Rotar Atlas y Upstash cuando Victor lo decida (M-BE-098) y registrarlo en `docs/seguridad/rotacion-credenciales.md`.
