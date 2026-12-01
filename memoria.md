@@ -889,7 +889,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
   - D6: monitoreo diario en GitHub Actions con rol `Log Analytics Reader`.
   - D7: bitácora encadenada con SHA-256.
   Quedan fuera, por costo o porque requieren auditoría externa: WAF, HSM dedicado, red privada para la base de datos y certificaciones PCI DSS o SOC 2.
-- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»: D1–D7 y T01–T09). Ejecutado en Azure el mismo día: Key Vault e identidad de monitoreo («OK PARA APPLY» dos veces y «Autorizo registrarlo» para `Microsoft.KeyVault`), llave del MFA cargada antes del CD, CD aprobado, los secretos de la app como referencias a Key Vault, llave JWT rotada y primera corrida del monitoreo. 7 de 9 tasks; ver `specs/nv-27-fintech-controls/evidence.md` §4.
+- **Estado:** APROBADO — Victor, 2026-11-30 («Apruebo y EJECUTA»: D1–D7 y T01–T09). Ejecutado en Azure el mismo día: Key Vault e identidad de monitoreo («OK PARA APPLY» dos veces y «Autorizo registrarlo» para `Microsoft.KeyVault`), llave del MFA cargada antes del CD, CD aprobado, los secretos de la app como referencias a Key Vault, llave JWT rotada y primera corrida del monitoreo. Prueba real 9/9 (T09) el 2026-12-01; 8 de 9 tasks, ver `specs/nv-27-fintech-controls/evidence.md` §4.
 - **Fecha:** 2026-11-30.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** colección `user_mfa`, campos nuevos en `audit_events`, Key Vault en Terraform, workflow `security-monitor.yml` y `docs/seguridad/`. Sin paquetes nuevos.

@@ -8,7 +8,7 @@
 | Fecha | 2026-11-30 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA»: aprobación de 1.0.0 con las decisiones D1–D7 de la §13 y «EJECUTA» de T01–T09; rutas de la §18) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 7 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098) y T09 espera el MFA de la cuenta revisora** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 8 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción y prueba real 9/9 en Azure; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098)** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Spec | `spec.md` 1.0.0-borrador |
 | Plan | `plan.md` 1.0.0-borrador |
@@ -42,7 +42,7 @@
 ## F4 — Pruebas y evidencia
 
 - [x] **T08 · Pruebas** — Requisito: NV-27-R07 · Fase: F4 · Aceptación: pruebas unitarias, de integración y de seguridad de T01–T06, incluidas repetición de códigos, `mfaToken` de un uso, bloqueo, 403 del staff, alteración de la bitácora y ausencia de secretos en logs; CI en verde. · Evidencia: CI. · Depende de: T01–T06.
-- [ ] **T09 · Despliegue y evidencia** — Requisito: NV-27-R07 · Fase: F4 · Aceptación: desplegado por el CD con aprobación; prueba HTTP real en Azure con cuentas de prueba; `evidence.md` con commit, comandos, resultados, hallazgos, costo y la declaración «controles de nivel fintech implementados, sin certificación formal» con sus límites (§5 de la spec). · Evidencia: `evidence.md`. · Depende de: T07, T08.
+- [x] **T09 · Despliegue y evidencia** — Requisito: NV-27-R07 · Fase: F4 · Aceptación: desplegado por el CD con aprobación; prueba HTTP real en Azure con cuentas de prueba; `evidence.md` con commit, comandos, resultados, hallazgos, costo y la declaración «controles de nivel fintech implementados, sin certificación formal» con sus límites (§5 de la spec). · Evidencia: `evidence.md`. · Depende de: T07, T08.
 
 ## Matriz task → requisito
 
@@ -56,7 +56,7 @@
 | T06 | R05 | F3 | COMPLETA |
 | T07 | R06 | F3 | COMPLETA |
 | T08 | R07 | F4 | COMPLETA |
-| T09 | R07 | F4 | ABIERTA |
+| T09 | R07 | F4 | COMPLETA |
 
 ## Cobertura requisito → task
 
@@ -81,6 +81,6 @@
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 7 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098) y T09 espera el MFA de la cuenta revisora** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.0.0: 8 de 9 tasks (2026-11-30): código, Key Vault, bitácora y monitoreo en producción y prueba real 9/9 en Azure; T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098)** |
 
 Ninguna task puede ejecutarse sin la autorización humana «EJECUTA» con versión, tasks y rutas.

@@ -8,7 +8,7 @@
 | Fecha | 2026-11-30 |
 | Autorización | «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-30: NV-27 1.0.0 con D1–D7 (M-BE-096) y T01–T09 |
 | Rama | `feat/nv-27-controles-fintech` (spec en el PR #109) |
-| Resultado | **🟡 7 de 9 tasks**: T01–T04 y T06–T08 en producción. T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098). T09 espera el MFA de la cuenta revisora y la prueba real |
+| Resultado | **🟡 8 de 9 tasks**: T01–T04 y T06–T09 en producción, con prueba real 9/9 en Azure (§4). T05 parcial (llave JWT rotada; Atlas y Upstash diferidos por decisión de Victor, M-BE-098) |
 | Despliegue | `d67fe0d` (merge de #110), CD [46524528613](https://github.com/thehouse-team/TheHouse-Backend/actions/runs/46524528613), aprobado por Victor el 2026-11-30 |
 
 ## 1. Cambios por capa
@@ -68,6 +68,24 @@ No se leyó ni se mostró ningún valor de secreto. Los valores los generó o co
 | 9 | Fase `jwt`: la llave actual pasa a `jwt-previous-signing-key` (`JWT_PREVIOUS_SIGNING_KEY`) y se genera una nueva en `jwt-signing-key` | — | 23:29 UTC, revisión `ca-thehouse-u2--0000023`; `/health/ready` 200. Los tokens nuevos llevan el `kid` nuevo y los anteriores siguen válidos durante el traslape |
 | 10 | Verificación final (23:41 UTC) | — | Los 7 secretos de la app y la llave anterior son referencias a Key Vault; revisión `0000023` con 2 réplicas; `/health/ready`, `/api/v1/universities` y `/api/v1/rooms/search` en 200 |
 
+### Prueba real del MFA del staff (T09, 2026-12-01)
+
+La cuenta revisora de prueba (M-BE-094) activó su MFA en la consola local de revisión: clave en una app de autenticación, código de confirmación y 10 códigos de recuperación. Después Victor corrió la prueba HTTP real (script local de operación, que pide el código sin mostrarlo y no imprime tokens):
+
+| # | Comprobación | Resultado |
+| --- | --- | --- |
+| 1 | Login con contraseña → 202 con reto y sin tokens | ✅ HTTP 202 |
+| 2 | Segundo paso con el código → 200 con tokens | ✅ HTTP 200 |
+| 3 | Access token con `amr` = `pwd` + `mfa` | ✅ |
+| 4 | Encabezado con `kid` (rotación de llaves) | ✅ Presente |
+| 5 | El reto ya no sirve (un solo uso) | ✅ HTTP 401 |
+| 6 | Cola de revisión con MFA | ✅ HTTP 200 |
+| 7 | MFA activo y obligatorio para el staff | ✅ HTTP 200, 10 códigos de recuperación |
+| 8 | El staff no puede desactivar su MFA | ✅ HTTP 403 |
+| 9 | El refresh conserva el MFA | ✅ Refresh 200 y cola 200 |
+
+Resultado: **9/9 PASS**, con la llave JWT rotada y 2 réplicas.
+
 ### Rotación de credenciales (T05)
 
 | Credencial | Estado |
@@ -81,5 +99,4 @@ No se leyó ni se mostró ningún valor de secreto. Los valores los generó o co
 ## 5. Pendiente
 
 1. Fase `jwt-fin` de la llave JWT.
-2. La cuenta revisora activa su MFA en la consola local de revisión y Victor corre la prueba real (`nv27_azure_check.py`, 9 comprobaciones): reto 202 sin tokens, segundo paso 200, `amr` = `pwd` + `mfa`, `kid` en el encabezado, reto de un solo uso, cola de revisión 200, MFA activo y obligatorio, el staff no puede desactivarlo y el refresh conserva el MFA. Con eso se cierra T09.
-3. Rotar Atlas y Upstash cuando Victor lo decida (M-BE-098) y registrarlo en `docs/seguridad/rotacion-credenciales.md`.
+2. Rotar Atlas y Upstash cuando Victor lo decida (M-BE-098) y registrarlo en `docs/seguridad/rotacion-credenciales.md`.
