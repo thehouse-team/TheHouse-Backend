@@ -8,7 +8,7 @@
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06; rutas `TheHouse.IntegrationTests/`, `scripts/tests/`, `opencode.json`, `.mcp.json`, `docs/ia/` y `specs/nv-28-endpoint-tests-mcp/`; sin paquetes NuGet) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Estado de ejecución | **✅ EJECUTADA — 6 de 6 tasks (2026-12-01): 139 endpoints sin huecos de prueba, 1,456/1,456 en local y MCP de Microsoft Learn; ver `evidence.md`** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | Prompts de evaluación del backend, versión 2 (18 de noviembre de 2026): «¿En qué endpoints no se implementaron pruebas unitarias, de seguridad o de integración?» y «¿Qué MCP se ocupan en el proyecto?» |
 | No funcionales | RNF-09 (calidad), RNF-02 (seguridad) |
@@ -123,9 +123,9 @@ $0. Microsoft Learn MCP no cobra; el MCP de MongoDB corre local; no hay recursos
 | Tasks | 6 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
-| Tasks completadas | 0 |
+| Tasks completadas | 6 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Estado de ejecución | **✅ EJECUTADA — 6 de 6 tasks (2026-12-01): 139 endpoints sin huecos de prueba, 1,456/1,456 en local y MCP de Microsoft Learn; ver `evidence.md`** |
 
 ## 9. Aprobación pendiente
 

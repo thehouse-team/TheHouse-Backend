@@ -7,7 +7,7 @@
 | Versión | 1.0.0 |
 | Fecha | 2026-12-01 |
 | Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Estado de ejecución | **✅ EJECUTADA — 6 de 6 tasks (2026-12-01): 139 endpoints sin huecos de prueba, 1,456/1,456 en local y MCP de Microsoft Learn; ver `evidence.md`** |
 | Spec | `spec.md` 1.0.0 |
 | Tasks | `task.md` 1.0.0 |
 
@@ -53,4 +53,4 @@ Primero los casos que faltan, en un archivo de pruebas nuevo por grupo para no t
 
 ## 6. No ejecución
 
-Este plan no autoriza código, paquetes, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)**.
+Este plan no autoriza código, paquetes, workflows ni cambios en Azure. Estado de ejecución: **✅ EJECUTADA — 6 de 6 tasks (2026-12-01): 139 endpoints sin huecos de prueba, 1,456/1,456 en local y MCP de Microsoft Learn; ver `evidence.md`**.
