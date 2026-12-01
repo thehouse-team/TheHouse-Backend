@@ -911,3 +911,12 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 - **Fecha:** 2026-11-30.
 - **Aprobador:** Victor Manuel Jose Jose.
 - **Impacto:** el riesgo de M-BE-088 sigue abierto hasta rotarlas; NV-27 T05 queda parcial. Regla operativa: no cambiar la contraseña en Atlas o Upstash sin cargar la cadena nueva en Key Vault en el mismo paso, porque la API falla en el siguiente reinicio.
+
+## M-BE-099 — NV-13 1.1.2: reemplazar un documento de verificación conserva su `id`
+
+- **ID:** M-BE-099
+- **Decisión:** corregir el 503 al reemplazar `ine` o `property_proof` cuando el edificio ya tiene ese documento. El reemplazo conserva el `_id` del documento anterior (MongoDB no permite cambiarlo), borra el archivo que sustituye y borra el archivo nuevo si el guardado falla. El doble de pruebas aplica la misma regla. Sin cambios de contrato: el `PUT` sigue en 200 y Mobile no cambia nada.
+- **Estado:** PROPUESTO — spec NV-13 1.1.2-borrador (D1–D4, T13) en revisión; requiere «Apruebo y EJECUTA».
+- **Fecha:** 2026-12-01.
+- **Aprobador:** pendiente (Victor Manuel Jose Jose).
+- **Impacto:** `MongoMediaRepository.cs`, `MediaService` y `MediaTestDoubles.cs`, con pruebas de integración nuevas. Desbloquea T12 (prueba real en Azure) y el flujo de NV-21 en el que el revisor pide cambios y el arrendador vuelve a subir sus documentos.

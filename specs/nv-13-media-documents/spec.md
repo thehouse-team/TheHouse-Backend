@@ -4,16 +4,16 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `spec.md` |
-| Versión | 1.1.1 |
-| Fecha | 2026-11-30 |
-| Estado documental | **✅ APROBADA** |
+| Versión | 1.1.2-borrador |
+| Fecha | 2026-12-01 |
+| Estado documental | **✅ APROBADA hasta 1.1.1 · 🟡 1.1.2-borrador en revisión** |
 | Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada y desplegada (2026-11-30, revisión `caaa77f5-100-1`), T12 espera la prueba de cargas en Azure; 11 de 12 tasks** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2-borrador: T13 (reemplazar un documento existente responde 503) espera «Apruebo y EJECUTA»; T12 espera T13; 11 de 13 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | RF-76, RF-77 (foto del edificio, fotos de cuartos e identificación); RNF-19 (documentos sensibles) (`Requerimientos_TheHouse_v2`) |
 | No funcionales | RNF-02, RNF-09, RNF-19 |
-| Plan | `plan.md` 1.1.1 |
-| Tasks | `task.md` 1.1.1 |
+| Plan | `plan.md` 1.1.2-borrador |
+| Tasks | `task.md` 1.1.2-borrador |
 | Módulo | Media |
 | Precondición | NV-12, NV-14 y NV-21 desplegadas |
 | Relación | Completa la publicación de NV-12; NV-14 muestra las fotos en la búsqueda y el detalle; NV-21 revisa fotos y documentos |
@@ -21,6 +21,22 @@
 Spec funcional en borrador para revisión humana. No autoriza código, paquetes, índices, colecciones, workflows ni cambios en Azure: la ejecución requiere aprobación documental y la autorización «EJECUTA» con versión, tasks y rutas.
 
 **Cambio 1.1.1 (2026-11-30) — corrección, aprobada por Victor («Apruebo y EJECUTA»):** Mobile reportó 413 al subir una foto JPEG de 243,964 bytes y los documentos de verificación. La causa está en el Backend: `RequestBodyLimitMiddleware` (NV-01) aplica un límite global de 64 KiB a todas las peticiones **antes del ruteo**, así que ninguna foto o documento real llegaba a `MediaEndpoint`, que es donde están los límites de este contrato (5 MB por foto, 10 MB por documento). Las pruebas no lo detectaban porque subían archivos chicos y la prueba de más de 5 MB recibía el mismo 413 del límite global. La corrección deja fuera del límite global solo las 3 cargas multipart (`PUT .../buildings/{id}/photo`, `POST .../rooms/{id}/photos` y `PUT .../buildings/{id}/documents/{kind}`), que ya validan su propio límite después de la sesión y del rate limit; Kestrel sigue en 64 KiB hasta que el endpoint lo sube y el resto de la API conserva los 64 KiB. Sin cambios de contrato, endpoints, colecciones, paquetes ni costo.
+
+**Cambio 1.1.2-borrador (2026-12-01) — corrección propuesta, pendiente de «Apruebo y EJECUTA»:** en la prueba real de T12 en Azure, la foto de más de 64 KiB pasó (201), pero el documento respondió **503**. La causa está en el Backend y no depende de la configuración: la llave maestra en Key Vault es válida (32 bytes) y las variables de la Container App apuntan a los secretos correctos.
+
+- **Causa:** `MongoMediaRepository.SaveDocumentAsync` reemplaza el documento anterior del mismo edificio y `kind` con `FindOneAndReplace`, pero el documento nuevo trae otro `_id`. MongoDB no permite cambiar el `_id` de un documento existente, así que rechaza la operación; `MongoCalls` la traduce a 503.
+- **Cuándo pasa:** siempre que el edificio **ya tiene** ese documento. La primera carga funciona. El edificio B01 de los datos de prueba (M-BE-094) ya tenía su comprobante.
+- **Impacto:** ningún arrendador puede reemplazar su INE o su comprobante, por ejemplo después de que el revisor pide cambios (NV-21). Cada intento deja además un archivo huérfano en el bucket `documents` de GridFS, porque el archivo se sube antes del reemplazo.
+- **Por qué no lo detectaron las pruebas:** las pruebas de integración usan un doble en memoria que borra el anterior y guarda el nuevo con otro id, sin la regla del `_id` inmutable. El CI no corre pruebas contra un MongoDB real.
+
+| # | Decisión propuesta | Alternativa descartada |
+| --- | --- | --- |
+| D1 | Al reemplazar, el documento **conserva el `id` del anterior**; cambian el contenido, `contentType`, `bytes`, `sha256` y `uploadedAt`. La primera carga sigue creando un `id` nuevo | Borrar el anterior e insertar uno con `id` nuevo: son dos operaciones sin transacción, y si la segunda falla el edificio se queda sin documento |
+| D2 | Si el guardado falla, se borra el archivo recién subido a GridFS; si el reemplazo funciona, se borra el archivo del documento reemplazado | Dejar los huérfanos para una limpieza posterior |
+| D3 | Dos cargas simultáneas del mismo documento: gana la última y cada reemplazo borra el archivo que sustituyó. Sin códigos de error nuevos | Bloquear con candado de Redis: más complejidad para un caso que solo provoca el mismo dueño |
+| D4 | El doble de pruebas aplica la misma regla que MongoDB (el `id` de un edificio y `kind` no cambia al reemplazar) y una prueba de integración reemplaza un documento existente | Agregar MongoDB real al CI: cambia el workflow y queda fuera de esta corrección |
+
+Contrato: el `PUT` sigue respondiendo 200 con el mismo cuerpo; solo se documenta que el `id` se conserva al reemplazar. Mobile no tiene que cambiar nada. Sin endpoints, colecciones, índices, paquetes ni costo nuevos. Los pocos archivos huérfanos que ya existen (cientos de KB) no se limpian en esta versión.
 
 **Cambio 1.1.0-borrador (2026-11-17):** se adapta a lo ya desplegado y resuelve las decisiones de 1.0.0. Los archivos se guardan en **MongoDB GridFS** dentro de Atlas M0 (persistencia ya aprobada, $0), con cuota por arrendador. Las fotos se re-codifican a WebP con **SixLabors.ImageSharp** (paquete nuevo, solo código administrado), lo que borra EXIF y GPS. Los documentos se cifran con AES-256-GCM y una llave maestra en un secreto de Container Apps (M-BE-038). Como Kestrel limita los cuerpos a 64 KB, las rutas de carga suben su propio límite. La publicación de NV-12 pide ahora la foto del edificio y los dos documentos (los edificios ya verificados no cambian). Las fotos se sirven por un endpoint propio: públicas con caché inmutable si el edificio está verificado, y privadas para el dueño y el revisor antes de eso; NV-14 y NV-21 agregan los campos de fotos sin quitar ninguno.
 
@@ -77,7 +93,7 @@ Prefijo `/api/v1` (`ApiConventions.Prefix`). Cuerpos JSON en camelCase; fechas I
 
 - Foto: `{ id, url, thumbUrl, width, height, bytes, createdAt }`. `url` y `thumbUrl` son rutas relativas a `/api/v1/media/{id}` (`?size=thumb` para la miniatura); antes de la verificación usan `/private`.
 - Fotos: JPEG, PNG o WebP de hasta 5 MB; se valida la firma de bytes (no la extensión ni el `Content-Type`), se rechazan imágenes de más de 40 megapíxeles y se guardan como WebP de máximo 1600 px y miniatura de 400 px, sin metadatos.
-- Documento: `{ id, kind: "ine" | "property_proof", contentType, bytes, uploadedAt }`. PDF, JPEG o PNG de hasta 10 MB; subir otro del mismo `kind` reemplaza el anterior. El contenido nunca sale al dueño ni al público.
+- Documento: `{ id, kind: "ine" | "property_proof", contentType, bytes, uploadedAt }`. PDF, JPEG o PNG de hasta 10 MB; subir otro del mismo `kind` reemplaza el anterior y conserva su `id` (1.1.2). El contenido nunca sale al dueño ni al público.
 - Entrega pública: `Cache-Control: public, max-age=31536000, immutable` y `ETag` (el id cambia si cambia la foto); privada y documentos: `no-store`.
 - Campos agregados (sin quitar ninguno): `photo` en el edificio del arrendador y del revisor; `photos` en el cuarto del arrendador, del revisor y en el detalle público de NV-14; `thumbUrl` en cada resultado de la búsqueda de NV-14; `documents` (metadatos) en el detalle del revisor de NV-21.
 - Publicación (NV-12): pasos nuevos `building_photo` y `documents` en `GET /landlord/buildings/{id}/publication`.
@@ -243,7 +259,7 @@ Formato `application/problem+json` con `type`, `title`, `status`, `detail`, `ins
 | --- | --- | --- | --- | --- |
 | NV-13-R01 | Fotos de edificio y cuarto | El dueño sube, reemplaza y quita la foto del edificio y hasta 4 por cuarto; validación por firma; re-codificación a WebP 1600/400 sin EXIF ni GPS; 409 `photos_limit`, `storage_limit` y `building_in_review`. | F1 | T01 |
 | NV-13-R02 | Entrega de fotos | Ruta pública solo con edificio `verified` (si no, 404), con `ETag`, 304 y caché inmutable; ruta privada para dueño y revisor con `no-store`; miniatura con `size=thumb`. | F1 | T02 |
-| NV-13-R03 | Documentos cifrados | El dueño sube o reemplaza `ine` y `property_proof` (PDF, JPEG o PNG ≤ 10 MB); se guardan cifrados con AES-256-GCM; el dueño solo ve metadatos. | F2 | T03 |
+| NV-13-R03 | Documentos cifrados | El dueño sube o reemplaza `ine` y `property_proof` (PDF, JPEG o PNG ≤ 10 MB); se guardan cifrados con AES-256-GCM; el dueño solo ve metadatos; reemplazar conserva el `id` y no deja archivos huérfanos (1.1.2). | F2, F6 | T03, T13 |
 | NV-13-R04 | Revisión y retención de documentos | Solo `reviewer` o `admin` leen el contenido descifrado, con bitácora; `retentionUntil` = decisión + 90 días; la limpieza periódica los borra. | F2 | T04 |
 | NV-13-R05 | Integración con NV-12, NV-14 y NV-21 | La publicación pide foto y documentos; NV-14 agrega `photos` y `thumbUrl`; NV-21 muestra fotos y metadatos de documentos; borrar cuarto o edificio borra sus archivos; respuestas anteriores sin cambios. | F2 | T05 |
 | NV-13-R06 | Validación, límites y privacidad | Firma de bytes, tamaños por ruta, megapíxeles, cuota, rate limits 429, Redis o MongoDB caídos 503, BOLA y nada de contenido en logs. | F3, F5 | T06, T11 |
@@ -294,13 +310,13 @@ Un plan gratuito, un crédito o una alerta de presupuesto no prueban por sí sol
 | Métrica | Valor |
 | --- | --- |
 | Requisitos | 8 |
-| Fases del plan | 5 |
-| Tasks | 12 |
+| Fases del plan | 6 |
+| Tasks | 13 |
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Tasks completadas | 11 |
-| Estado documental | **✅ APROBADA** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 implementada y desplegada (2026-11-30, revisión `caaa77f5-100-1`), T12 espera la prueba de cargas en Azure; 11 de 12 tasks** |
+| Estado documental | **✅ APROBADA hasta 1.1.1 · 🟡 1.1.2-borrador en revisión** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2-borrador: T13 (reemplazar un documento existente responde 503) espera «Apruebo y EJECUTA»; T12 espera T13; 11 de 13 tasks** |
 
 ## 18. Aprobación pendiente
 
