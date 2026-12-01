@@ -36,7 +36,7 @@ La auditoría del 2026-12-01 dejó la seguridad en ~83% y señaló dos controles
 
 ### 3.1 Respaldo (R01, R02)
 
-- Workflow nuevo `.github/workflows/backup.yml`: semanal (domingo 08:00 UTC) y manual; solo desde `main`; `permissions: contents: read`; sin `pull_request`.
+- Workflow `.github/workflows/backup.yml` en el repositorio privado `thehouse-team/TheHouse-Backups` (D6 = A): semanal (domingo 08:00 UTC) y manual; solo desde `main`; `permissions: contents: read`; sin `pull_request`.
 - **MongoDB Database Tools** en una versión fija, descargadas del sitio oficial de MongoDB y verificadas con su SHA-256 antes de usarlas. **age** en una versión fija, verificada igual.
 - `mongodump --db thehouse_u2 --archive --gzip` con un **usuario de Atlas de solo lectura** (rol `read` en `thehouse_u2`) en el secreto `MONGODB_BACKUP_URI`. Nunca el usuario de la app.
 - **Verificación antes de cifrar:** `mongorestore` del archivo en un servicio `mongo:7.0.45` del job y comparación del número de documentos por colección. Si no coinciden, el job falla y no se sube nada.
@@ -64,7 +64,7 @@ La auditoría del 2026-12-01 dejó la seguridad en ~83% y señaló dos controles
 | D3 | Llaves de cifrado | Par `age` generado por Victor en su equipo; la pública como variable de repositorio y la privada en su gestor de contraseñas | Contraseña simétrica en un secreto de GitHub: el CI podría descifrar |
 | D4 | Alcance del DAST con sesión | Roles estudiante y arrendador; **sin staff**, para no tener que automatizar MFA ni dar privilegios a un escáner | Incluir staff: necesita automatizar el TOTP |
 | D5 | Gate del DAST con sesión | Una alerta **High** hace fallar el CD; Medium y Low quedan como advertencia en el reporte | Solo advertir: no sería un control real |
-| D6 | **Repositorio público** (hallazgo de la revisión del 2026-12-01) | El backend es público: cualquier usuario de GitHub puede descargar los artifacts. El workflow **falla antes del `mongodump`** mientras Victor no elija: **A.** repositorio privado `TheHouse-Backups` solo para el respaldo (recomendada, $0); **B.** aceptar el artifact cifrado en el repo público (variable `BACKUP_PUBLIC_ARTIFACT_ACCEPTED`); **C.** hacer privado el backend. **PENDIENTE de Victor** | Publicar sin decidir |
+| D6 | **Repositorio público** (hallazgo de la revisión del 2026-12-01) | **Decidido el 2026-12-01 por Victor: opción A.** El respaldo vive en el repositorio **privado** `thehouse-team/TheHouse-Backups` (workflow, `backup_verify.py`, secreto y variable), con $0 y artifacts que solo ven los miembros. El backend ya no tiene `backup.yml`. El workflow se detiene si ese repositorio deja de ser privado | B: aceptar el artifact cifrado en el repo público. C: hacer privado el backend |
 
 ### 4.1 Ajustes de la revisión del 2026-12-01
 

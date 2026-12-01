@@ -934,7 +934,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 
 - **ID:** M-BE-101
 - **Decisión:** agregar un respaldo semanal de `thehouse_u2` con un usuario de Atlas de solo lectura, verificado antes de cifrar y cifrado con la llave pública de `age` (el CI no puede descifrar), y un escaneo ZAP activo con sesión de estudiante y arrendador solo en el entorno efímero del CD. Staff queda fuera del escaneo para no automatizar el MFA.
-- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06).
+- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D5 y T01–T06). D6 (repositorio público) decidido el mismo día: **opción A**, respaldo en el repositorio privado `thehouse-team/TheHouse-Backups`.
 - **Fecha:** 2026-12-01.
 - **Aprobador:** Victor Manuel Jose Jose.
-- **Impacto:** `backup.yml` nuevo, el job `verify-ephemeral` de `cd.yml`, scripts en `.github/scripts/` y `docs/seguridad/respaldos.md`. Victor crea el usuario de Atlas, las llaves y el secreto. Costo $0 y sin cambios en la API.
+- **Impacto:** `backup.yml` y `backup_verify.py` en el repositorio privado `TheHouse-Backups` (D6 = A), el job `verify-ephemeral` de `cd.yml`, scripts en `.github/scripts/` y `docs/seguridad/respaldos.md`. Victor crea el usuario de Atlas, las llaves y el secreto. Costo $0 y sin cambios en la API.

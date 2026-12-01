@@ -29,7 +29,7 @@ No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni
 | El token del segundo rol podía vencer (dura 15 min) | Una sesión por rol justo antes de su escaneo (`ephemeral_session.py --role`) y máximo 10 min de escaneo activo (`zap_session_scan.sh`) |
 | La sesión no se validaba | Sin token 401 y con token 200 en una ruta protegida del rol; si no, falla |
 | `Authorization` sin límite de origen | Regla del Replacer con `url=^http://127\.0\.0\.1:8080/.*` y `servers` del OpenAPI fijado al origen efímero |
-| Repositorio público | D6 pendiente; el workflow falla antes del `mongodump` mientras no se decida |
+| Repositorio público | **D6 = A** (Victor, 2026-12-01): el workflow y su script pasan al repositorio privado `TheHouse-Backups` y se quitan del backend; allí el workflow se detiene si el repositorio deja de ser privado |
 | Sin huella del archivo cifrado | SHA-256 del `.age` en el log |
 
 ## 2. Validación local (2026-12-01)
@@ -44,7 +44,7 @@ No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni
 
 ## 3. Pendiente
 
-0. **D6 (Victor):** cómo guardar el respaldo, porque el repositorio es público (`docs/seguridad/respaldos.md`).
+0. ~~D6~~ **Decidido: opción A** (2026-12-01). El respaldo se movió al repositorio privado `thehouse-team/TheHouse-Backups`; Victor lo crea y el agente sube el contenido inicial.
 1. **T01 (Victor):** usuario `thehouse-backup` (rol `read` en `thehouse_u2`), secreto `MONGODB_BACKUP_URI`, llaves `age` y variable `BACKUP_AGE_RECIPIENT` (ver `docs/seguridad/respaldos.md`).
 2. Merge de #115, #116, #117 y este PR.
 3. Primera corrida manual de `backup.yml` (conteos iguales y tamaño cifrado).
