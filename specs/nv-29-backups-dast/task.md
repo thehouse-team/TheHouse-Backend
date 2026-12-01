@@ -4,12 +4,12 @@
 | --- | --- |
 | ID | NV-29 |
 | Documento | `task.md` |
-| Versión | 1.0.0-borrador |
+| Versión | 1.0.0 |
 | Fecha | 2026-12-01 |
-| Estado documental | **🟡 BORRADOR — en revisión** |
-| Estado de ejecución | **⛔ NO EJECUTAR — 0 de 6 tasks** |
-| Spec | `spec.md` 1.0.0-borrador |
-| Plan | `plan.md` 1.0.0-borrador |
+| Estado documental | **✅ APROBADA** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
+| Spec | `spec.md` 1.0.0 |
+| Plan | `plan.md` 1.0.0 |
 | Tasks totales | 6 |
 | Tasks completadas | 0 |
 
@@ -53,5 +53,5 @@
 | Tasks | 6 |
 | Tasks abiertas | 6 |
 | Tasks completadas | 0 |
-| Estado documental | **🟡 BORRADOR — en revisión** |
-| Estado de ejecución | **⛔ NO EJECUTAR — 0 de 6 tasks** |
+| Estado documental | **✅ APROBADA** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 0 de 6 tasks (aprobada el 2026-12-01)** |
