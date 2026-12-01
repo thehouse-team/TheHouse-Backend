@@ -234,7 +234,55 @@ public sealed class MediaHttpTests
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await factory.CreateClient().GetAsync("/api/v1/media/6a0000000000000000000001")).StatusCode);
     }
 
+    // NV-13 1.1.2 (M-BE-099): reemplazar un documento que ya existe responde
+    // 200 y conserva su id (en Azure respondía 503); queda uno solo por tipo,
+    // la cuota cuenta solo el nuevo y el revisor recibe el contenido nuevo.
+    [Fact]
+    public async Task Replacing_a_document_keeps_its_id_and_reviewers_get_the_new_content()
+    {
+        using var factory = new UserResourceFactory(requirePublicationFiles: true);
+        var (alice, buildingId, roomId) = await DraftBuildingOfAliceAsync(factory);
+        using var _ = alice;
+        using var bob = await factory.ClientForAsync(BobId);
+
+        var ine = "%PDF-1.4\n% INE\n"u8.ToArray();
+        var oldProof = "%PDF-1.4\n% comprobante anterior\n"u8.ToArray();
+        var newProof = Pdf(300 * 1024);
+        newProof[^1] = 7;
+        await UploadDocumentAsync(alice, buildingId, "ine", ine);
+        var firstId = await UploadDocumentAsync(alice, buildingId, "property_proof", oldProof);
+        var secondId = await UploadDocumentAsync(alice, buildingId, "property_proof", newProof);
+        Assert.Equal(firstId, secondId);
+
+        using (var list = JsonDocument.Parse(await (await alice.GetAsync($"{Landlord}/buildings/{buildingId}/documents")).Content.ReadAsStringAsync()))
+        {
+            var proofs = list.RootElement.GetProperty("items").EnumerateArray().Where(item => item.GetProperty("kind").GetString() == "property_proof").ToArray();
+            var proof = Assert.Single(proofs);
+            Assert.Equal(firstId, proof.GetProperty("id").GetString());
+            Assert.Equal(newProof.Length, proof.GetProperty("bytes").GetInt64());
+        }
+
+        Assert.Equal(2, factory.Media.Documents.Count);
+        Assert.Equal(ine.Length + newProof.Length, await factory.Media.UsageAsync(AliceId, CancellationToken.None));
+
+        (await alice.PutAsync($"{Landlord}/buildings/{buildingId}/photo", File(Png(1200, 900), "f.png"))).Dispose();
+        (await alice.PostAsync($"{Landlord}/rooms/{roomId}/photos", File(Png(1200, 900), "c.png"))).Dispose();
+        Assert.Equal(HttpStatusCode.Accepted, (await alice.PostAsync($"{Landlord}/buildings/{buildingId}/publish", null)).StatusCode);
+        await factory.Moderation.GrantAsync(BobId, StaffRoles.Reviewer, "test", DateTimeOffset.UtcNow, CancellationToken.None);
+        using var read = await bob.GetAsync($"/api/v1/admin/buildings/{buildingId}/documents/{firstId}");
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal(newProof, await read.Content.ReadAsByteArrayAsync());
+    }
+
     // --- Apoyo -------------------------------------------------------
+
+    private static async Task<string> UploadDocumentAsync(HttpClient client, string buildingId, string kind, byte[] content)
+    {
+        using var response = await client.PutAsync($"{Landlord}/buildings/{buildingId}/documents/{kind}", File(content, kind + ".pdf"));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return document.RootElement.GetProperty("id").GetString()!;
+    }
 
     private static byte[] Png(int width, int height)
     {

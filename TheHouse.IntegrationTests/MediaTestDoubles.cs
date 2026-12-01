@@ -91,17 +91,14 @@ public sealed class InMemoryMediaRepository : IMediaRepository
         Guard(cancellationToken);
         lock (gate)
         {
-            foreach (var previous in Documents.Values.Where(item => item.BuildingId == document.BuildingId && item.Kind == document.Kind).ToArray())
-            {
-                Documents.Remove(previous.Id);
-                DocumentBytes.Remove(previous.Id);
-            }
-
-            Documents[document.Id] = document;
-            DocumentBytes[document.Id] = content;
+            // Misma regla que MongoDB (NV-13 1.1.2): el `_id` no cambia, así
+            // que reemplazar conserva el id del documento anterior.
+            var previous = Documents.Values.SingleOrDefault(item => item.BuildingId == document.BuildingId && item.Kind == document.Kind);
+            var saved = previous is null ? document : document with { Id = previous.Id };
+            Documents[saved.Id] = saved;
+            DocumentBytes[saved.Id] = content;
+            return Task.FromResult(saved);
         }
-
-        return Task.FromResult(document);
     }
 
     public Task<IReadOnlyList<VerificationDocument>> ListDocumentsAsync(string buildingId, CancellationToken cancellationToken)

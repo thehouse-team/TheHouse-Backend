@@ -4,13 +4,54 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `evidence.md` |
-| Versión | 1.1.1 (1.1.0 abajo) |
-| Fecha | 2026-11-30 |
+| Versión | 1.1.2 (1.1.1 y 1.1.0 abajo) |
+| Fecha | 2026-12-01 |
 | Autorización | «Apruebo y EJECUTA» — Victor Manuel Jose Jose, 2026-11-17: NV-13 1.1.0, tasks T01–T10 (M-BE-073); cambio de librería aprobado el mismo día («Sí, usa SkiaSharp») |
 | Rama | `feat/nv-13-media-v2` → PR #53, merge `011c2ad` (reemplazó a #52) |
 | Resultado | **✅ PASS WITH WARNINGS** — T01–T10 completas: CI 934/934, desplegado en `ca-thehouse-u2--c011c2ad-48-1`, prueba HTTP real en Azure 23/23 |
 
 No se leyeron ni mostraron `appsettings.Development.json`, `terraform.tfvars` ni `terraform.tfstate`. La llave maestra de producción no existe todavía y nunca se escribe en el repositorio; las pruebas usan una llave de prueba propia.
+
+## 1.1.2 — Reemplazo de documentos (T13)
+
+Autorización: «Apruebo y EJECUTA» de Victor, 2026-12-01: D1–D4 y T13 (M-BE-099). Rama `fix/nv-13-reemplazo-documentos`.
+
+**Hallazgo (prueba real de T12 en Azure, 2026-12-01):** la foto de más de 64 KiB respondió 201, pero el comprobante de B01 respondió **503**. B01 ya tenía comprobante desde los datos de prueba (M-BE-094). La llave maestra en Key Vault es válida (32 bytes; se revisó el formato sin imprimir el valor) y las variables de la Container App apuntan a los secretos correctos. La causa es `FindOneAndReplace` con un `_id` nuevo: MongoDB no permite cambiar el `_id` y `MongoCalls` traduce el error a 503.
+
+### Cambios
+
+| Archivo | Cambio |
+| --- | --- |
+| `MongoMediaRepository.cs` | `SaveDocumentAsync` busca el documento del edificio y `kind`. Si existe, lo reemplaza por su `_id` y lo conserva (D1); si no, lo inserta, y si otra carga lo creó primero (llave duplicada en `ux_verification_documents_building_kind`) lo reemplaza (D3, hasta 3 intentos). Si algo falla después de subir el archivo, lo borra de GridFS antes de responder; el archivo sustituido se borra solo cuando el reemplazo ya quedó guardado (D2) |
+| `MediaTestDoubles.cs` | El doble aplica la regla de MongoDB: reemplazar conserva el id (D4) |
+| `MediaHttpTests.cs` | Prueba nueva `Replacing_a_document_keeps_its_id_and_reviewers_get_the_new_content` |
+| `MediaTests.cs` (unitarias) | `Replacing_a_document_keeps_one_per_kind…` ahora espera el id conservado y el contenido nuevo (D1); antes esperaba el id nuevo |
+
+`MediaService` no cambia: ya respondía con el documento que devuelve el repositorio, que ahora trae el id conservado.
+
+### Pruebas (local, 2026-12-01)
+
+| Comando | Resultado |
+| --- | --- |
+| `dotnet build TheHouse.slnx -c Release -warnaserror` | 0 advertencias, 0 errores |
+| `dotnet test TheHouse.slnx -c Release` | **1,428/1,428**: unitarias 470 (1 ajustada), integración 775 (1 nueva), seguridad 183. Una primera corrida se quedó colgada en integración y se detuvo; la repetición con `--blame-hang-timeout 4m` terminó sin cuelgues (integración en 9 min 17 s) |
+
+| Prueba nueva | Qué demuestra |
+| --- | --- |
+| `Replacing_a_document_keeps_its_id_and_reviewers_get_the_new_content` | Reemplazar `property_proof` responde 200 las dos veces con el mismo `id`; queda un solo comprobante con el tamaño nuevo; la cuota cuenta solo el documento nuevo; el revisor descarga el contenido nuevo con ese `id`. Con el doble anterior, la prueba falla porque el id cambia |
+
+**Límite de la prueba local:** el CI no tiene MongoDB real y Docker no estaba disponible para correrlo local, así que la regla del `_id` inmutable solo se prueba de verdad en Azure (T12).
+
+### Seguridad y coherencia
+
+- Sin cambios de contrato, endpoints, colecciones, índices, paquetes ni costo. El `PUT` sigue en 200 con el mismo cuerpo; Mobile no cambia nada.
+- El contenido sigue cifrado con AES-256-GCM y una llave de datos nueva por carga. Conservar el `id` no reutiliza el nonce ni la llave.
+- Un fallo de MongoDB sigue respondiendo 503 (fallo cerrado), ahora sin dejar el archivo huérfano.
+- Los archivos huérfanos de los intentos anteriores (unos cientos de KB) no se limpian en esta versión.
+
+### Pendiente (T12)
+
+Despliegue por el CD y prueba real con el script local de operación: foto de más de 64 KiB, **reemplazo del comprobante de B01** (200, mismo `id`, un solo comprobante) y foto de más de 5 MB rechazada. Después, aviso a Mobile.
 
 ## 1.1.1 — Corrección del límite de 64 KiB en las cargas (T11)
 

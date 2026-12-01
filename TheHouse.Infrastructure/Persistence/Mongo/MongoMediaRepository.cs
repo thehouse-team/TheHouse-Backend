@@ -188,23 +188,83 @@ public sealed class MongoMediaRepository(IMongoDatabase database) : IMediaReposi
             return (photos?.Total ?? 0) + (documents?.Total ?? 0);
         });
 
+    // NV-13 1.1.2 (M-BE-099): MongoDB no permite cambiar el `_id` de un
+    // documento, así que reemplazar conserva el del anterior (D1). Si el
+    // guardado falla se borra el archivo nuevo, y al reemplazar se borra el
+    // sustituido (D2). Con cargas simultáneas gana la última (D3).
     public Task<VerificationDocument> SaveDocumentAsync(VerificationDocument document, byte[] content, CancellationToken cancellationToken) =>
         MongoCalls.Run(async () =>
         {
             await EnsureIndexesAsync(cancellationToken);
             var fileId = await DocumentFiles.UploadFromBytesAsync(document.Id, content, cancellationToken: cancellationToken);
-            var previous = await Documents.FindOneAndReplaceAsync<VerificationDocumentDocument>(
-                item => item.BuildingId == document.BuildingId && item.Kind == document.Kind,
-                ToDocument(document, fileId),
-                new FindOneAndReplaceOptions<VerificationDocumentDocument> { IsUpsert = true, ReturnDocument = ReturnDocument.Before },
-                cancellationToken);
-            if (previous is not null)
+            (VerificationDocument Saved, ObjectId? ReplacedFile) result;
+            try
             {
-                await DeleteFileAsync(DocumentFiles, previous.FileId, cancellationToken);
+                result = await StoreDocumentAsync(document, fileId, cancellationToken);
+            }
+            catch
+            {
+                await DeleteOrphanAsync(fileId);
+                throw;
             }
 
-            return document;
+            if (result.ReplacedFile is { } replaced)
+            {
+                await DeleteFileAsync(DocumentFiles, replaced, cancellationToken);
+            }
+
+            return result.Saved;
         });
+
+    private async Task<(VerificationDocument Saved, ObjectId? ReplacedFile)> StoreDocumentAsync(VerificationDocument document, ObjectId fileId, CancellationToken cancellationToken)
+    {
+        const int Attempts = 3;
+        for (var attempt = 1; attempt <= Attempts; attempt++)
+        {
+            var current = await Documents.Find(item => item.BuildingId == document.BuildingId && item.Kind == document.Kind)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (current is null)
+            {
+                try
+                {
+                    await Documents.InsertOneAsync(ToDocument(document, fileId), cancellationToken: cancellationToken);
+                    return (document, null);
+                }
+                catch (MongoWriteException exception) when (exception.WriteError?.Category == ServerErrorCategory.DuplicateKey)
+                {
+                    // Otra carga del mismo documento lo creó primero: se reemplaza.
+                    continue;
+                }
+            }
+
+            var kept = document with { Id = current.Id.ToString() };
+            var replaced = await Documents.FindOneAndReplaceAsync<VerificationDocumentDocument>(
+                item => item.Id == current.Id,
+                ToDocument(kept, fileId),
+                new FindOneAndReplaceOptions<VerificationDocumentDocument> { ReturnDocument = ReturnDocument.Before },
+                cancellationToken);
+            if (replaced is not null)
+            {
+                return (kept, replaced.FileId);
+            }
+
+            // Se borró entre la lectura y el reemplazo: se intenta de nuevo.
+        }
+
+        throw MongoFailure.Unavailable();
+    }
+
+    private async Task DeleteOrphanAsync(ObjectId fileId)
+    {
+        try
+        {
+            await DeleteFileAsync(DocumentFiles, fileId, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is MongoException or TimeoutException)
+        {
+            // Si tampoco se puede borrar, se conserva el error original.
+        }
+    }
 
     public Task<IReadOnlyList<VerificationDocument>> ListDocumentsAsync(string buildingId, CancellationToken cancellationToken) =>
         MongoCalls.Run(async () =>
