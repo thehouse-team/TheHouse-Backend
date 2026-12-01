@@ -4,14 +4,14 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `plan.md` |
-| Versión | 1.1.2-borrador |
+| Versión | 1.1.2 |
 | Fecha | 2026-12-01 |
-| Estado documental | **✅ APROBADA hasta 1.1.1 · 🟡 1.1.2-borrador en revisión** |
-| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2-borrador: T13 (reemplazar un documento existente responde 503) espera «Apruebo y EJECUTA»; T12 espera T13; 11 de 13 tasks** |
+| Estado documental | **✅ APROBADA** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato); 1.1.2: Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA» de D1–D4 y T13, corrección del reemplazo de documentos; mismas rutas, sin cambios de contrato) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
-| Spec | `spec.md` 1.1.2-borrador |
-| Tasks | `task.md` 1.1.2-borrador |
+| Spec | `spec.md` 1.1.2 |
+| Tasks | `task.md` 1.1.2 |
 
 Plan preparado para revisión. No crea código, colecciones ni índices hasta la autorización «EJECUTA».
 
@@ -167,4 +167,4 @@ F4 Pruebas y evidencia
 
 ## 10. No ejecución
 
-Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2-borrador: T13 (reemplazar un documento existente responde 503) espera «Apruebo y EJECUTA»; T12 espera T13; 11 de 13 tasks**.
+Este plan no autoriza código, paquetes, colecciones, índices, workflows ni cambios en Azure. Estado de ejecución: **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks**.

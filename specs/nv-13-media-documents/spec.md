@@ -4,16 +4,16 @@
 | --- | --- |
 | ID | NV-13 |
 | Documento | `spec.md` |
-| Versión | 1.1.2-borrador |
+| Versión | 1.1.2 |
 | Fecha | 2026-12-01 |
-| Estado documental | **✅ APROBADA hasta 1.1.1 · 🟡 1.1.2-borrador en revisión** |
-| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato) |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2-borrador: T13 (reemplazar un documento existente responde 503) espera «Apruebo y EJECUTA»; T12 espera T13; 11 de 13 tasks** |
+| Estado documental | **✅ APROBADA** |
+| Aprobación humana | Victor Manuel Jose Jose — 2026-11-17 («Apruebo y EJECUTA»: aprobación de 1.1.0 con las decisiones de la §13, validación previa del contrato §6.1 por el responsable de Mobile, y «EJECUTA» de T01–T10; rutas `TheHouse/`, `TheHouse.Application/`, `TheHouse.Domain/`, `TheHouse.Infrastructure/`, los tres proyectos de pruebas y `specs/nv-13-media-documents/`; sin comandos en Production); 1.1.1: Victor Manuel Jose Jose — 2026-11-30 («Apruebo y EJECUTA» de la corrección del límite de 64 KiB en las cargas, T11–T12; mismas rutas, sin cambios de contrato); 1.1.2: Victor Manuel Jose Jose — 2026-12-01 («Apruebo y EJECUTA» de D1–D4 y T13, corrección del reemplazo de documentos; mismas rutas, sin cambios de contrato) |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
 | Autoridad | `constitution.md` → `AGENTS.md` → `memoria.md` |
 | Requerimientos de origen | RF-76, RF-77 (foto del edificio, fotos de cuartos e identificación); RNF-19 (documentos sensibles) (`Requerimientos_TheHouse_v2`) |
 | No funcionales | RNF-02, RNF-09, RNF-19 |
-| Plan | `plan.md` 1.1.2-borrador |
-| Tasks | `task.md` 1.1.2-borrador |
+| Plan | `plan.md` 1.1.2 |
+| Tasks | `task.md` 1.1.2 |
 | Módulo | Media |
 | Precondición | NV-12, NV-14 y NV-21 desplegadas |
 | Relación | Completa la publicación de NV-12; NV-14 muestra las fotos en la búsqueda y el detalle; NV-21 revisa fotos y documentos |
@@ -22,7 +22,7 @@ Spec funcional en borrador para revisión humana. No autoriza código, paquetes,
 
 **Cambio 1.1.1 (2026-11-30) — corrección, aprobada por Victor («Apruebo y EJECUTA»):** Mobile reportó 413 al subir una foto JPEG de 243,964 bytes y los documentos de verificación. La causa está en el Backend: `RequestBodyLimitMiddleware` (NV-01) aplica un límite global de 64 KiB a todas las peticiones **antes del ruteo**, así que ninguna foto o documento real llegaba a `MediaEndpoint`, que es donde están los límites de este contrato (5 MB por foto, 10 MB por documento). Las pruebas no lo detectaban porque subían archivos chicos y la prueba de más de 5 MB recibía el mismo 413 del límite global. La corrección deja fuera del límite global solo las 3 cargas multipart (`PUT .../buildings/{id}/photo`, `POST .../rooms/{id}/photos` y `PUT .../buildings/{id}/documents/{kind}`), que ya validan su propio límite después de la sesión y del rate limit; Kestrel sigue en 64 KiB hasta que el endpoint lo sube y el resto de la API conserva los 64 KiB. Sin cambios de contrato, endpoints, colecciones, paquetes ni costo.
 
-**Cambio 1.1.2-borrador (2026-12-01) — corrección propuesta, pendiente de «Apruebo y EJECUTA»:** en la prueba real de T12 en Azure, la foto de más de 64 KiB pasó (201), pero el documento respondió **503**. La causa está en el Backend y no depende de la configuración: la llave maestra en Key Vault es válida (32 bytes) y las variables de la Container App apuntan a los secretos correctos.
+**Cambio 1.1.2 (2026-12-01) — corrección, aprobada por Victor («Apruebo y EJECUTA» de D1–D4 y T13):** en la prueba real de T12 en Azure, la foto de más de 64 KiB pasó (201), pero el documento respondió **503**. La causa está en el Backend y no depende de la configuración: la llave maestra en Key Vault es válida (32 bytes) y las variables de la Container App apuntan a los secretos correctos.
 
 - **Causa:** `MongoMediaRepository.SaveDocumentAsync` reemplaza el documento anterior del mismo edificio y `kind` con `FindOneAndReplace`, pero el documento nuevo trae otro `_id`. MongoDB no permite cambiar el `_id` de un documento existente, así que rechaza la operación; `MongoCalls` la traduce a 503.
 - **Cuándo pasa:** siempre que el edificio **ya tiene** ese documento. La primera carga funciona. El edificio B01 de los datos de prueba (M-BE-094) ya tenía su comprobante.
@@ -315,8 +315,8 @@ Un plan gratuito, un crédito o una alerta de presupuesto no prueban por sí sol
 | Requisitos sin task | 0 |
 | Tasks sin requisito | 0 |
 | Tasks completadas | 11 |
-| Estado documental | **✅ APROBADA hasta 1.1.1 · 🟡 1.1.2-borrador en revisión** |
-| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2-borrador: T13 (reemplazar un documento existente responde 503) espera «Apruebo y EJECUTA»; T12 espera T13; 11 de 13 tasks** |
+| Estado documental | **✅ APROBADA** |
+| Estado de ejecución | **🟡 EN EJECUCIÓN — 1.1.0 completa (T01–T10, 2026-11-17); 1.1.1: T11 desplegada (2026-11-30, revisión `caaa77f5-100-1`); 1.1.2: T13 (reemplazar un documento existente respondía 503) aprobada y en ejecución (2026-12-01); T12 espera T13; 11 de 13 tasks** |
 
 ## 18. Aprobación pendiente
 

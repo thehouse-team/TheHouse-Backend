@@ -916,7 +916,7 @@ Este documento no es un diario. Registra decisiones estables y pendientes bajo `
 
 - **ID:** M-BE-099
 - **Decisión:** corregir el 503 al reemplazar `ine` o `property_proof` cuando el edificio ya tiene ese documento. El reemplazo conserva el `_id` del documento anterior (MongoDB no permite cambiarlo), borra el archivo que sustituye y borra el archivo nuevo si el guardado falla. El doble de pruebas aplica la misma regla. Sin cambios de contrato: el `PUT` sigue en 200 y Mobile no cambia nada.
-- **Estado:** PROPUESTO — spec NV-13 1.1.2-borrador (D1–D4, T13) en revisión; requiere «Apruebo y EJECUTA».
+- **Estado:** APROBADO — Victor, 2026-12-01 («Apruebo y EJECUTA»: D1–D4 y T13).
 - **Fecha:** 2026-12-01.
 - **Aprobador:** pendiente (Victor Manuel Jose Jose).
 - **Impacto:** `MongoMediaRepository.cs`, `MediaService` y `MediaTestDoubles.cs`, con pruebas de integración nuevas. Desbloquea T12 (prueba real en Azure) y el flujo de NV-21 en el que el revisor pide cambios y el arrendador vuelve a subir sus documentos.
